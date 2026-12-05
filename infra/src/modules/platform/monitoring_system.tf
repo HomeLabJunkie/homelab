@@ -70,7 +70,8 @@ resource "kubernetes_manifest" "monitoring_system" {
                   }]
                 }]
                 route = {
-                  group_by        = ["namespace"]
+                  # Per alert name, so one noisy namespace can't exceed ntfy's message size
+                  group_by        = ["namespace", "alertname"]
                   group_interval  = "5m"
                   group_wait      = "30s"
                   receiver        = "ntfy"
@@ -118,6 +119,8 @@ resource "kubernetes_manifest" "monitoring_system" {
             kubelet = {
               serviceMonitor = local.control_plane_service_monitors.kubelet
             }
+            # K3s runs kube-proxy in-process with metrics on localhost only
+            kubeProxy = { enabled = false }
             prometheus = {
               additionalPodMonitors = [{
                 name              = "ztunnel"
