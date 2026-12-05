@@ -104,9 +104,6 @@ configMaps:
                           - title: Kiali
                             url: https://kiali.{{ .Values.global.domain }}
                             icon: mdi:graph-outline
-                          - title: WireGuard
-                            url: https://vpn.{{ .Values.global.domain }}
-                            icon: di:wireguard.svg
                   - type: bookmarks
                     groups:
                       - links:
