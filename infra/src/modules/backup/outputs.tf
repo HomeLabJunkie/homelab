@@ -2,16 +2,17 @@ output "backup" {
   sensitive = true
   value = {
     location = {
-      bucket   = b2_bucket.backup.bucket_name
-      endpoint = data.b2_account_info.backup.s3_api_url
-      region   = split(".", data.b2_account_info.backup.s3_api_url)[1]
+      bucket   = cloudflare_r2_bucket.backup.name
+      endpoint = "https://${var.cloudflare_account_id}.r2.cloudflarestorage.com"
+      region   = "auto"
     }
     credentials = {
-      repository_password    = random_password.backup_repository.result
+      repository_password = random_password.backup_repository.result
+      # R2 S3 credentials from an API token: key ID = token ID, secret = SHA-256 of the token
       repository_credentials = <<-EOF
         [default]
-        aws_access_key_id = ${b2_application_key.backup.application_key_id}
-        aws_secret_access_key = ${b2_application_key.backup.application_key}
+        aws_access_key_id = ${cloudflare_account_token.backup.id}
+        aws_secret_access_key = ${sha256(cloudflare_account_token.backup.value)}
       EOF
     }
   }

@@ -1,21 +1,3 @@
-terraform {
-  required_providers {
-    b2 = {
-      source  = "Backblaze/b2"
-      version = "= 0.14.1"
-    }
-
-    random = {
-      source  = "hashicorp/random"
-      version = "~> 3.6"
-    }
-  }
-}
-
-provider "b2" {}
-
-data "b2_account_info" "backup" {}
-
 resource "random_password" "backup_repository" {
   length = 32
 
@@ -24,25 +6,32 @@ resource "random_password" "backup_repository" {
   }
 }
 
-resource "b2_bucket" "backup" {
-  bucket_name = "${var.resource_prefix}-backup-${data.b2_account_info.backup.account_id}"
-  bucket_type = "allPrivate"
-
-  lifecycle_rules {
-    file_name_prefix                                       = ""
-    days_from_hiding_to_deleting                           = 1
-    days_from_starting_to_canceling_unfinished_large_files = 1
-  }
+resource "cloudflare_r2_bucket" "backup" {
+  account_id = var.cloudflare_account_id
+  name       = "${var.resource_prefix}-backup"
 
   lifecycle {
     prevent_destroy = true
   }
 }
 
-resource "b2_application_key" "backup" {
-  key_name   = "${var.resource_prefix}-backup"
-  bucket_ids = [b2_bucket.backup.bucket_id]
-  capabilities = [
-    "listBuckets", "listAllBucketNames", "listFiles", "readFiles", "writeFiles", "deleteFiles",
-  ]
+data "cloudflare_account_api_token_permission_groups_list" "r2" {
+  account_id = var.cloudflare_account_id
+  scope      = "com.cloudflare.edge.r2.bucket"
+}
+
+# Velero only gets object read/write on its own bucket
+resource "cloudflare_account_token" "backup" {
+  account_id = var.cloudflare_account_id
+  name       = "${var.resource_prefix}-backup"
+  policies = [{
+    effect = "allow"
+    permission_groups = [
+      for group in data.cloudflare_account_api_token_permission_groups_list.r2.result : { id = group.id }
+      if group.name == "Workers R2 Storage Bucket Item Write"
+    ]
+    resources = jsonencode({
+      "com.cloudflare.edge.r2.bucket.${var.cloudflare_account_id}_default_${cloudflare_r2_bucket.backup.name}" = "*"
+    })
+  }]
 }
