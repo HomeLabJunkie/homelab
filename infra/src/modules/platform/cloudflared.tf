@@ -23,10 +23,14 @@ resource "kubernetes_manifest" "cloudflared" {
                     credentials-file = "/etc/cloudflared/credentials.json"
                     metrics          = "0.0.0.0:2000"
                     no-autoupdate    = true
-                    # Only the website is public; every other host is LAN/VPN-only
+                    # Only the website and the README badges are public; every other host is LAN/VPN-only
                     ingress = [
                       {
                         hostname = "www.${var.domain}"
+                        service  = "https://public-istio.istio-system"
+                      },
+                      {
+                        hostname = "kromgo.${var.domain}"
                         service  = "https://public-istio.istio-system"
                       },
                       {
