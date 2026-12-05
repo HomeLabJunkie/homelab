@@ -26,3 +26,12 @@ deploy:
     python3 ../src/scripts/pass_to_openbao.py .
     python3 ../src/scripts/sso.py .
     python3 ../src/scripts/forgejo.py .
+    python3 ../src/scripts/upgrade_nodes.py .
+
+# Roll NixOS changes out to the nodes one at a time (add --dry-run to only report)
+[no-cd]
+[script("direnv", "exec", ".", "sh", "-eu")]
+upgrade-nodes *args:
+    test "${KUBECONFIG:-}" = "$PWD/kubeconfig.yaml"
+
+    python3 ../src/scripts/upgrade_nodes.py . {{ args }}

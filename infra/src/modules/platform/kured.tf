@@ -28,7 +28,7 @@ resource "kubernetes_manifest" "kured" {
                 "exit 1'",
               ])
               rebootCommand = "/run/current-system/sw/bin/systemctl reboot"
-              timeZone      = "Asia/Ho_Chi_Minh"
+              timeZone      = "America/Chicago"
               startTime     = "03:00"
               endTime       = "04:00"
               drainTimeout  = "10m"
