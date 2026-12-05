@@ -7,3 +7,5 @@
 .terragrunt-cache/
 Chart.lock
 result
+.terraform/
+__pycache__/
