@@ -1,5 +1,13 @@
 # Homelab
 
+<div align="center">
+
+[![NixOS](https://kromgo.jeffriffle.com/badges/nixos_version)](https://nixos.org)&nbsp;&nbsp;[![Kubernetes](https://kromgo.jeffriffle.com/badges/kubernetes_version)](https://k3s.io)&nbsp;&nbsp;[![Argo CD](https://kromgo.jeffriffle.com/badges/argocd_version)](https://argo-cd.readthedocs.io)&nbsp;&nbsp;[![Ceph](https://kromgo.jeffriffle.com/badges/ceph_health)](https://rook.io)
+
+[![Age](https://kromgo.jeffriffle.com/badges/cluster_birth_age)](https://github.com/home-operations/kromgo)&nbsp;&nbsp;[![Uptime](https://kromgo.jeffriffle.com/badges/cluster_uptime_age)](https://github.com/home-operations/kromgo)&nbsp;&nbsp;[![Nodes](https://kromgo.jeffriffle.com/badges/cluster_node_count)](https://github.com/home-operations/kromgo)&nbsp;&nbsp;[![Pods](https://kromgo.jeffriffle.com/badges/cluster_pod_count)](https://github.com/home-operations/kromgo)&nbsp;&nbsp;[![CPU](https://kromgo.jeffriffle.com/badges/cluster_cpu_usage)](https://github.com/home-operations/kromgo)&nbsp;&nbsp;[![Memory](https://kromgo.jeffriffle.com/badges/cluster_memory_usage)](https://github.com/home-operations/kromgo)&nbsp;&nbsp;[![Alerts](https://kromgo.jeffriffle.com/badges/cluster_alert_count)](https://github.com/home-operations/kromgo)
+
+</div>
+
 My homelab: six mini PCs running bare-metal NixOS, k3s and GitOps, all managed from this
 repository. It's built on [Khue Doan's homelab](https://github.com/khuedoan/homelab); the
 upstream documentation in [docs/](docs/README.md) applies here unless noted below.
@@ -66,6 +74,7 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 | [Vaultwarden](https://github.com/dani-garcia/vaultwarden) | Passwords | LAN / VPN |
 | [Wallos](https://github.com/ellite/Wallos) | Subscription tracking | LAN / VPN |
 | Website | My personal website | Internet |
+| [Kromgo](https://github.com/home-operations/kromgo) | The status badges above | Internet (badges only) |
 
 Plus the platform's own tools: Argo CD, Forgejo, Grafana, Kiali, Kanidm, ntfy, OpenBao and Zot.
 
@@ -136,6 +145,11 @@ Plus the platform's own tools: Argo CD, Forgejo, Grafana, Kiali, Kanidm, ntfy, O
         <td><img width="32" src="https://kanidm.com/images/logo.svg"></td>
         <td><a href="https://kanidm.com">Kanidm</a></td>
         <td>Single sign-on with passkeys</td>
+    </tr>
+    <tr>
+        <td><img width="32" src="https://github.com/home-operations.png"></td>
+        <td><a href="https://github.com/home-operations/kromgo">Kromgo</a></td>
+        <td>Live status badges from Prometheus for this README</td>
     </tr>
     <tr>
         <td><img width="32" src="https://kube-vip.io/images/kube-vip.png"></td>
