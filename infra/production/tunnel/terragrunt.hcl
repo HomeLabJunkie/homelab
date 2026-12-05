@@ -7,6 +7,6 @@ dependency "dns" {
 }
 
 inputs = {
-  domain  = "khuedoan.com"
+  domain  = "jeffriffle.com"
   zone_id = dependency.dns.outputs.zone_id
 }

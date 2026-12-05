@@ -1,18 +1,38 @@
 {
   "homelab-1": {
-    "mac_address": "00:23:24:d1:f5:69",
-    "ip": "192.168.1.110"
+    "mac_address": "80:e8:2c:11:12:64",
+    "ip": "192.168.1.210",
+    "disk": "/dev/nvme0n1",
+    "ceph_partition": false
   },
   "homelab-2": {
-    "mac_address": "00:23:24:d1:f3:f0",
-    "ip": "192.168.1.111"
+    "mac_address": "80:e8:2c:11:14:4e",
+    "ip": "192.168.1.213",
+    "disk": "/dev/nvme0n1",
+    "ceph_partition": false
   },
   "homelab-3": {
-    "mac_address": "00:23:24:e7:04:60",
-    "ip": "192.168.1.112"
+    "mac_address": "80:e8:2c:16:d3:3e",
+    "ip": "192.168.1.215",
+    "disk": "/dev/nvme0n1",
+    "ceph_partition": false
   },
   "homelab-4": {
-    "mac_address": "00:23:24:d1:f4:d6",
-    "ip": "192.168.1.113"
+    "mac_address": "80:e8:2c:16:d0:66",
+    "ip": "192.168.1.211",
+    "disk": "/dev/nvme0n1",
+    "ceph_partition": false
+  },
+  "homelab-5": {
+    "mac_address": "80:e8:2c:16:d5:68",
+    "ip": "192.168.1.212",
+    "disk": "/dev/nvme0n1",
+    "ceph_partition": false
+  },
+  "homelab-6": {
+    "mac_address": "80:e8:2c:16:c4:b2",
+    "ip": "192.168.1.214",
+    "disk": "/dev/nvme0n1",
+    "ceph_partition": false
   }
 }
