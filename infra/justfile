@@ -23,5 +23,6 @@ deploy:
     sudo -v -p '[sudo] Password for Nixie to bind privileged PXE boot ports: '
     terragrunt run --all --non-interactive -- apply
     python3 ../src/scripts/sync_secrets.py .
+    python3 ../src/scripts/pass_to_openbao.py .
     python3 ../src/scripts/sso.py .
     python3 ../src/scripts/forgejo.py .
