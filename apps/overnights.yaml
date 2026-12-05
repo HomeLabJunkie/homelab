@@ -85,10 +85,8 @@ route:
   main:
     enabled: true
     kind: HTTPRoute
-    annotations:
-      external-dns.kubernetes.io/cloudflare-proxied: 'true'
     parentRefs:
-      - name: public
+      - name: gateway
         namespace: istio-system
         sectionName: https
     hostnames:

@@ -52,7 +52,7 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 | [Actual Budget](https://actualbudget.org) | Budgeting | LAN / VPN |
 | [Atuin](https://atuin.sh) | Shell history sync | LAN / VPN |
 | [Excalidraw](https://excalidraw.com) | Whiteboard | LAN / VPN |
-| fb-search | My Facebook Marketplace search | LAN / VPN |
+| fb-search | My Facebook Marketplace search | Internet |
 | [Glance](https://github.com/glanceapp/glance) | Home dashboard | LAN / VPN |
 | [Hister](https://github.com/asciimoo/hister) | Browsing history search | LAN / VPN |
 | [Immich](https://immich.app) | Photo library | LAN / VPN |
@@ -65,7 +65,7 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 | [Trilium](https://github.com/TriliumNext/Trilium) | Notes | LAN / VPN |
 | [Vaultwarden](https://github.com/dani-garcia/vaultwarden) | Passwords | LAN / VPN |
 | [Wallos](https://github.com/ellite/Wallos) | Subscription tracking | LAN / VPN |
-| Website | My personal website | LAN / VPN |
+| Website | My personal website | Internet |
 
 Plus the platform's own tools: Argo CD, Forgejo, Grafana, Kiali, Kanidm, ntfy, OpenBao and Zot.
 

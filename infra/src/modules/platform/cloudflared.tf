@@ -23,37 +23,20 @@ resource "kubernetes_manifest" "cloudflared" {
                     credentials-file = "/etc/cloudflared/credentials.json"
                     metrics          = "0.0.0.0:2000"
                     no-autoupdate    = true
-                    ingress = concat([
+                    # Only the website is public; every other host is LAN/VPN-only
+                    ingress = [
                       {
                         hostname = "www.${var.domain}"
                         service  = "https://public-istio.istio-system"
                       },
-                      {
-                        hostname = "draw.${var.domain}"
-                        service  = "https://public-istio.istio-system"
-                      },
-                      {
-                        hostname = "chat.${var.domain}"
-                        service  = "https://public-istio.istio-system"
-                      },
-                      ], [
-                      for host in ["trilium", "vaultwarden", "linkwarden", "wallos", "custody"] : {
-                        hostname = "${host}.${var.domain}"
-                        service  = "https://public-istio.istio-system"
-                      }
-                      ], [
                       {
                         # The apex has its own gateway listener and certificate
                         hostname      = var.domain
                         service       = "https://public-istio.istio-system"
                         originRequest = { originServerName = var.domain }
                       },
-                      {
-                        hostname = "*.${var.domain}"
-                        service  = "https://gateway-istio.istio-system"
-                      },
                       { service = "http_status:404" },
-                    ])
+                    ]
                     originRequest = { originServerName = "tunnel.${var.domain}" }
                   })
                 }
