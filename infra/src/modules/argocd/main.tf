@@ -49,6 +49,22 @@ resource "helm_release" "release" {
           requestedScopes          = ["openid", "profile", "email", "groups"]
           enablePKCEAuthentication = true
         })
+        # Argo CD's default exclusions, minus core Endpoints: kube-prometheus-stack
+        # ships Endpoints for the k3s control plane (no pods to select), and an
+        # excluded kind is never synced, so those components were never scraped.
+        "resource.exclusions" = yamlencode([
+          { apiGroups = ["discovery.k8s.io"], kinds = ["EndpointSlice"] },
+          { apiGroups = ["coordination.k8s.io"], kinds = ["Lease"] },
+          {
+            apiGroups = ["authentication.k8s.io", "authorization.k8s.io"]
+            kinds = [
+              "SelfSubjectReview", "TokenReview", "LocalSubjectAccessReview",
+              "SelfSubjectAccessReview", "SelfSubjectRulesReview", "SubjectAccessReview",
+            ]
+          },
+          { apiGroups = ["certificates.k8s.io"], kinds = ["CertificateSigningRequest"] },
+          { apiGroups = ["cert-manager.io"], kinds = ["CertificateRequest"] },
+        ])
         "resource.ignoreResourceUpdatesEnabled" = true
         "resource.customizations.ignoreResourceUpdates.all" = yamlencode({
           jsonPointers = ["/status"]
