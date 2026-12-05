@@ -1,0 +1,6 @@
+# Findings in upstream khuedoan/homelab history (2021-2022, files since deleted),
+# already public upstream. New findings still fail the gitleaks check.
+5b410ceb1dbfcc57bdfe6ae78b227f9f7ebfb3a4:system/monitoring-system/values.yaml:generic-api-key:32
+9012cc500b159d6b43f807d062dc1e9063f6b688:platform/renovate/values.yaml:generic-api-key:13
+dd2bdff25592d0dd53ed4c7f30289e444b78733e:external/versions.tf:generic-api-key:43
+08513dcda55bacc69938c48dbe32561cade8dc2c:external/versions.tf:generic-api-key:43

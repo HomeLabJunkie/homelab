@@ -47,6 +47,17 @@
   },
   "packageRules": [
     {
+      // A Postgres major needs a data migration (pg_upgrade or a CNPG import), never a tag bump
+      "matchPackageNames": [
+        "docker.io/library/postgres",
+        "ghcr.io/immich-app/postgres"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
       "matchFileNames": [
         "apps/*.yaml",
         "infra/src/modules/**/*.tf"
