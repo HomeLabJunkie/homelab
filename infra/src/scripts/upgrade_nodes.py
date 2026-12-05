@@ -150,7 +150,8 @@ def main():
 
             print(f"{name}: switching to {Path(system).name}")
             run(
-                ["nix", "copy", "--to", f"ssh-ng://root@{ip}", system],
+                # Built here, copied as root: the node can't verify a signature we don't make
+                ["nix", "copy", "--no-check-sigs", "--to", f"ssh-ng://root@{ip}", system],
                 env={**os.environ, "NIX_SSHOPTS": " ".join(SSH_OPTS)},
             )
             ssh(
