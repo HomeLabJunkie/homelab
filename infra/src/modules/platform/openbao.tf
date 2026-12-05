@@ -175,6 +175,20 @@ resource "kubernetes_manifest" "openbao_resources" {
                             capabilities = ["read"]
                           }
                         EOT
+                        }, {
+                        # Kanidm admins (via the sso role) can browse secrets in the UI
+                        name  = "admin-read"
+                        rules = <<-EOT
+                          path "secret/metadata" {
+                            capabilities = ["list"]
+                          }
+                          path "secret/metadata/*" {
+                            capabilities = ["read", "list"]
+                          }
+                          path "secret/data/*" {
+                            capabilities = ["read"]
+                          }
+                        EOT
                       }]
                       secrets = [{
                         path    = "secret"
@@ -194,7 +208,12 @@ resource "kubernetes_manifest" "openbao_resources" {
                               password_hash = "$${bcrypt (randAlphaNum 32)}"
                               token         = "tk_$${randAlphaNum 29}"
                             }
-                            "zot/admin" = { password = "$${randAlphaNum 32}" }
+                            "zot/admin"           = { password = "$${randAlphaNum 32}" }
+                            "linkwarden/database" = { password = "$${randAlphaNum 32}" }
+                            "linkwarden/app"      = { nextauth_secret = "$${randAlphaNum 48}" }
+                            "overnights/database" = { password = "$${randAlphaNum 32}" }
+                            "overnights/app"      = { session_secret = "$${randAlphaNum 48}" }
+                            "fb-search/session"   = { session_secret = "$${randAlphaNum 48}" }
                             } : {
                             name        = record
                             create_only = true

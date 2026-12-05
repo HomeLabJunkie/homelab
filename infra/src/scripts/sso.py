@@ -222,7 +222,8 @@ def configure_openbao(domain, bao):
             f"https://openbao.{domain}/ui/vault/auth/oidc/oidc/callback"
         ],
         oidc_scopes=["profile", "email", "groups"],
-        token_policies=["default"],
+        # Only the admins group can sign in to this client (see oauth_clients)
+        token_policies=["default", "admin-read"],
         token_ttl="1h",
     )
 
@@ -279,6 +280,21 @@ def oauth_clients(domain):
             # TODO remove RS256 once Actual Budget supports ES256: https://github.com/actualbudget/actual/issues/6524
             "rs256": True,
             "redirects": [url("budget", "/openid/callback")],
+        },
+        {
+            "name": "trilium",
+            "title": "Trilium",
+            "landing": url("trilium", "/"),
+            "icon_url": "https://raw.githubusercontent.com/TriliumNext/Trilium/v0.108.0/apps/client/src/assets/icon.png",
+            "redirects": [url("trilium", "/callback")],
+        },
+        {
+            "name": "overnights",
+            "title": "Overnights",
+            "landing": url("custody", "/"),
+            "icon_url": url("auth", "/pkg/img/logo-square.svg"),
+            "redirects": [url("custody", "/auth/callback")],
+            "group": "admins",
         },
         {
             "name": "matrix",

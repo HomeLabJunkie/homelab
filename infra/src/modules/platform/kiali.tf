@@ -24,8 +24,10 @@ resource "kubernetes_manifest" "kiali" {
                 username_claim = "preferred_username"
               }
             }
-            deployment  = { view_only_mode = true }
-            login_token = { signing_key = "secret:kiali:signing-key" }
+            deployment = { view_only_mode = true }
+            # The LAN and public Gateways share *.domain:443 on purpose; each has its own proxy
+            kiali_feature_flags = { validations = { ignore = ["KIA1501"] } }
+            login_token         = { signing_key = "secret:kiali:signing-key" }
             external_services = {
               prometheus = { url = "http://monitoring-system-kube-pro-prometheus.monitoring-system:9090" }
               grafana    = { enabled = false }

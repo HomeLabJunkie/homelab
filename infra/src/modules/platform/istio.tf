@@ -170,7 +170,42 @@ resource "kubernetes_manifest" "istio_resources" {
                       protocol      = "HTTPS"
                       tls           = { mode = "Terminate", certificateRefs = [{ name = "wildcard-tls" }] }
                       allowedRoutes = { namespaces = { from = "All" } }
+                      }, {
+                      # The wildcard doesn't cover the apex (website, fb-search)
+                      name          = "https-apex"
+                      hostname      = var.domain
+                      port          = 443
+                      protocol      = "HTTPS"
+                      tls           = { mode = "Terminate", certificateRefs = [{ name = "apex-tls" }] }
+                      allowedRoutes = { namespaces = { from = "All" } }
                     }]
+                  }
+                }
+              }
+              apex-certificate = {
+                forceRename = "apex"
+                manifest = {
+                  apiVersion = "cert-manager.io/v1"
+                  kind       = "Certificate"
+                  metadata   = { namespace = "istio-system" }
+                  spec = {
+                    secretName = "apex-tls"
+                    issuerRef  = { kind = "ClusterIssuer", name = "acme" }
+                    dnsNames   = [var.domain]
+                  }
+                }
+              }
+              # No proxy here sets Remote-User, so a request carrying it is spoofed
+              deny-spoofed-remote-user = {
+                forceRename = "deny-spoofed-remote-user"
+                manifest = {
+                  apiVersion = "security.istio.io/v1"
+                  kind       = "AuthorizationPolicy"
+                  metadata   = { namespace = "istio-system" }
+                  spec = {
+                    targetRefs = [{ group = "gateway.networking.k8s.io", kind = "Gateway", name = "public" }]
+                    action     = "DENY"
+                    rules      = [{ when = [{ key = "request.headers[remote-user]", values = ["*"] }] }]
                   }
                 }
               }
