@@ -333,13 +333,6 @@ def oauth_clients(domain):
             "redirects": [url("kiali", "/")],
         },
         {
-            "name": "wireguard",
-            "title": "WireGuard Portal",
-            "landing": url("vpn", "/"),
-            "icon_url": "https://www.wireguard.com/img/icons/favicon-192.png",
-            "redirects": [url("vpn", "/api/v0/auth/login/sso/callback")],
-        },
-        {
             "name": "opencloud",
             "title": "OpenCloud",
             "landing": url("drive", "/"),

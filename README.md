@@ -39,7 +39,7 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 - [x] Automated version updates with approval (Renovate PRs)
 - [x] Automated certificate management
 - [x] Automatically update DNS records for exposed services
-- [x] Remote access over a VPN (Tailscale), nothing exposed by default
+- [x] Remote access over a VPN (WireGuard on the OPNsense router, or Tailscale), nothing exposed by default
 - [x] [Cloudflare Tunnel](https://www.cloudflare.com/products/tunnel/) for anything that has to be public
 - [x] Single sign-on with passkeys
 - [x] Secrets management (OpenBao, with external credentials in `pass`)
@@ -51,7 +51,6 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 - [ ] Automatic OS rolling upgrade
 - [ ] Staging environment
 - [ ] Infrastructure tests run against production
-- [ ] WireGuard VPN
 
 ### Apps
 
@@ -300,6 +299,7 @@ nothing. Secrets are written only by the generators in
 | Environments | production and staging | production |
 | CI / updates | Forgejo Actions, Renovate in-cluster | GitHub Actions, Renovate GitHub app |
 | Apps | upstream set | upstream set without the blog, plus Trilium and my own apps |
+| VPN | Tailscale or WireGuard Portal in the cluster | Tailscale, plus WireGuard on the OPNsense router (works when the cluster is down) |
 | Exposure | a few apps through the tunnel | LAN-only by default; opt-in per app through a separate `public` Gateway |
 
 ## License and credits

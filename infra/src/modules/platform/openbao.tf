@@ -200,10 +200,6 @@ resource "kubernetes_manifest" "openbao_resources" {
                             "immich/database" = { password = "$${randAlphaNum 32}" }
                             "kiali/session"   = { signing_key = "$${randAlphaNum 32}" }
                             "test/e2e"        = { value = "homelab-secret-injection" }
-                            "wireguard/web" = {
-                              session_secret = "$${randAlphaNum 32}"
-                              csrf_secret    = "$${randAlphaNum 32}"
-                            }
                             "monitoring-system/ntfy" = {
                               password_hash = "$${bcrypt (randAlphaNum 32)}"
                               token         = "tk_$${randAlphaNum 29}"
