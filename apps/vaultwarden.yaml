@@ -1,0 +1,106 @@
+controllers:
+  main:
+    strategy: Recreate # SQLite on a ReadWriteOnce volume
+    containers:
+      main:
+        image:
+          repository: docker.io/vaultwarden/server
+          tag: 1.37.5
+        env:
+          TZ: America/Chicago
+          DATA_FOLDER: /data
+          DOMAIN: 'https://vaultwarden.{{ .Values.global.domain }}'
+          ROCKET_PORT: 8080
+          SIGNUPS_ALLOWED: 'false'
+          INVITATIONS_ALLOWED: 'false'
+          SMTP_HOST: smtp.gmail.com
+          SMTP_PORT: '587'
+          SMTP_SECURITY: starttls
+          SMTP_FROM_NAME: Vaultwarden
+        envFrom:
+          - secretRef:
+              name: vaultwarden-app
+        probes:
+          liveness: &probes
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /alive
+                port: 8080
+              periodSeconds: 30
+              timeoutSeconds: 5
+          readiness: *probes
+          startup:
+            enabled: true
+            spec:
+              failureThreshold: 30
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 512Mi
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+service:
+  main:
+    controller: main
+    ports:
+      http:
+        port: 8080
+        protocol: HTTP
+route:
+  main:
+    enabled: true
+    kind: HTTPRoute
+    annotations:
+      external-dns.kubernetes.io/cloudflare-proxied: 'true'
+    parentRefs:
+      - name: public
+        namespace: istio-system
+        sectionName: https
+    hostnames:
+      - 'vaultwarden.{{ .Values.global.domain }}'
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        backendRefs:
+          - identifier: main
+            port: 8080
+persistence:
+  data:
+    suffix: data
+    accessMode: ReadWriteOnce
+    size: 5Gi
+    globalMounts:
+      - path: /data
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
+secrets:
+  app:
+    forceRename: vaultwarden-app
+    stringData:
+      ADMIN_TOKEN: bao:secret/data/vaultwarden/app#admin_token
+      SMTP_USERNAME: bao:secret/data/vaultwarden/app#smtp_username
+      SMTP_PASSWORD: bao:secret/data/vaultwarden/app#smtp_password
+      SMTP_FROM: bao:secret/data/vaultwarden/app#smtp_from
+      YUBICO_CLIENT_ID: bao:secret/data/vaultwarden/app#yubico_client_id
+      YUBICO_SECRET_KEY: bao:secret/data/vaultwarden/app#yubico_secret_key

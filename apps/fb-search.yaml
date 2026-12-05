@@ -1,0 +1,109 @@
+controllers:
+  main:
+    strategy: Recreate
+    containers:
+      main:
+        image:
+          # Private image: pulled with the ghcr secret below
+          repository: ghcr.io/homelabjunkie/fb-search
+          tag: 529f1371a3c44b6d0829ef294aed16c122accb64
+        env:
+          MARKETPLACE_LOCATION: Bellevue, NE
+          FB_SLUG_CACHE: /cache/slugs.json
+          METRICS_PORT: 9100
+        envFrom:
+          - secretRef:
+              name: fb-search-app
+        probes:
+          liveness: &probes
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /fb-search/healthz
+                port: 8000
+              periodSeconds: 30
+          readiness: *probes
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+          limits:
+            cpu: '1'
+            memory: 1536Mi
+defaultPodOptions:
+  imagePullSecrets:
+    - name: fb-search-ghcr
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+service:
+  main:
+    controller: main
+    ports:
+      http:
+        port: 8000
+        protocol: HTTP
+      metrics:
+        port: 9100
+        protocol: HTTP
+route:
+  main:
+    enabled: true
+    kind: HTTPRoute
+    annotations:
+      external-dns.kubernetes.io/cloudflare-proxied: 'true'
+    parentRefs:
+      - name: public
+        namespace: istio-system
+        sectionName: https-apex
+    hostnames:
+      - '{{ .Values.global.domain }}'
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /fb-search
+        backendRefs:
+          - identifier: main
+            port: 8000
+persistence:
+  cache:
+    suffix: cache
+    accessMode: ReadWriteOnce
+    size: 1Gi
+    globalMounts:
+      - path: /cache
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
+  shm:
+    type: emptyDir
+    medium: Memory
+    sizeLimit: 512Mi
+    globalMounts:
+      - path: /dev/shm
+secrets:
+  app:
+    forceRename: fb-search-app
+    stringData:
+      APP_PASSWORD: bao:secret/data/fb-search/app#app_password
+      SESSION_SECRET: bao:secret/data/fb-search/session#session_secret
+  ghcr:
+    forceRename: fb-search-ghcr
+    type: kubernetes.io/dockerconfigjson
+    stringData:
+      # auth = base64 of "bao:<path>#username:bao:<path>#password", resolved by Bank-Vaults
+      .dockerconfigjson: '{"auths":{"ghcr.io":{"auth":"YmFvOnNlY3JldC9kYXRhL2ZiLXNlYXJjaC9naGNyI3VzZXJuYW1lOmJhbzpzZWNyZXQvZGF0YS9mYi1zZWFyY2gvZ2hjciNwYXNzd29yZA=="}}}' # gitleaks:allow

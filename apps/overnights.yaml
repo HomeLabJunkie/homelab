@@ -1,0 +1,135 @@
+controllers:
+  main:
+    strategy: Recreate
+    containers:
+      main:
+        image:
+          # Private image: pulled with the ghcr secret below
+          repository: ghcr.io/homelabjunkie/overnights
+          tag: 623b5ffbf851c837e90445ea5d4130b7bbbb04f8
+        env:
+          TZ: America/Chicago
+          # Kanidm SSO; the client is limited to the admins group in sso.py
+          ALLOWED_USERS: jeff
+          OIDC_ISSUER: 'https://auth.{{ .Values.global.domain }}/oauth2/openid/overnights'
+          OIDC_CLIENT_ID: overnights
+          PUBLIC_URL: 'https://custody.{{ .Values.global.domain }}'
+        envFrom:
+          - secretRef:
+              name: overnights-app
+        probes:
+          liveness: &probes
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: 8000
+              periodSeconds: 30
+          readiness: *probes
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 96Mi
+          limits:
+            memory: 384Mi
+    pod:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+  database:
+    strategy: Recreate
+    containers:
+      main:
+        image:
+          repository: docker.io/library/postgres
+          tag: 18-alpine
+        env:
+          POSTGRES_USER: overnights
+          POSTGRES_DB: overnights
+        envFrom:
+          - secretRef:
+              name: overnights-database
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 512Mi
+defaultPodOptions:
+  imagePullSecrets:
+    - name: overnights-ghcr
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
+service:
+  main:
+    controller: main
+    ports:
+      http:
+        port: 8000
+        protocol: HTTP
+  database:
+    controller: database
+    ports:
+      postgres:
+        port: 5432
+route:
+  main:
+    enabled: true
+    kind: HTTPRoute
+    annotations:
+      external-dns.kubernetes.io/cloudflare-proxied: 'true'
+    parentRefs:
+      - name: public
+        namespace: istio-system
+        sectionName: https
+    hostnames:
+      - 'custody.{{ .Values.global.domain }}'
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        backendRefs:
+          - identifier: main
+            port: 8000
+persistence:
+  tmp:
+    type: emptyDir
+    advancedMounts:
+      main:
+        main:
+          - path: /tmp
+  database:
+    suffix: database
+    accessMode: ReadWriteOnce
+    size: 2Gi
+    advancedMounts:
+      database:
+        main:
+          - path: /var/lib/postgresql
+secrets:
+  app:
+    forceRename: overnights-app
+    stringData:
+      DATABASE_URL: 'postgresql://overnights:${bao:secret/data/overnights/database#password}@overnights-database:5432/overnights'
+      OIDC_CLIENT_SECRET: bao:secret/data/overnights/sso#client_secret
+      SESSION_SECRET: bao:secret/data/overnights/app#session_secret
+  database:
+    forceRename: overnights-database
+    stringData:
+      POSTGRES_PASSWORD: bao:secret/data/overnights/database#password
+  ghcr:
+    forceRename: overnights-ghcr
+    type: kubernetes.io/dockerconfigjson
+    stringData:
+      # auth = base64 of "bao:<path>#username:bao:<path>#password", resolved by Bank-Vaults
+      .dockerconfigjson: '{"auths":{"ghcr.io":{"auth":"YmFvOnNlY3JldC9kYXRhL292ZXJuaWdodHMvZ2hjciN1c2VybmFtZTpiYW86c2VjcmV0L2RhdGEvb3Zlcm5pZ2h0cy9naGNyI3Bhc3N3b3Jk"}}}' # gitleaks:allow

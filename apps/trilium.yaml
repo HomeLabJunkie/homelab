@@ -1,0 +1,102 @@
+controllers:
+  main:
+    strategy: Recreate # SQLite on a ReadWriteOnce volume: never two pods
+    containers:
+      main:
+        image:
+          repository: ghcr.io/triliumnext/trilium
+          tag: v0.108.0
+        env:
+          TZ: America/Chicago
+          TRILIUM_DATA_DIR: /home/node/trilium-data
+          # Kanidm SSO. Bind it in Trilium: Options > Password & Auth >
+          # Sign-in with: OpenID Connect > Connect account (while logged in).
+          TRILIUM_OAUTH_BASE_URL: 'https://trilium.{{ .Values.global.domain }}'
+          TRILIUM_OAUTH_ISSUER_BASE_URL: 'https://auth.{{ .Values.global.domain }}/oauth2/openid/trilium'
+          TRILIUM_OAUTH_ISSUER_NAME: Kanidm
+          TRILIUM_OAUTH_ISSUER_ICON: 'https://auth.{{ .Values.global.domain }}/pkg/img/logo-square.svg'
+          TRILIUM_OAUTH_CLIENT_ID: trilium
+          TRILIUM_OAUTH_ID_TOKEN_SIGNING_ALG: ES256
+        envFrom:
+          - secretRef:
+              name: trilium-sso
+        probes:
+          liveness: &probes
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/health-check
+                port: 8080
+              periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 5
+          readiness: *probes
+          startup:
+            enabled: true
+            spec:
+              failureThreshold: 30
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 192Mi
+          limits:
+            memory: 1Gi
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+service:
+  main:
+    controller: main
+    ports:
+      http:
+        port: 8080
+        protocol: HTTP
+route:
+  main:
+    enabled: true
+    kind: HTTPRoute
+    annotations:
+      external-dns.kubernetes.io/cloudflare-proxied: 'true'
+    parentRefs:
+      - name: public
+        namespace: istio-system
+        sectionName: https
+    hostnames:
+      - 'trilium.{{ .Values.global.domain }}'
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        backendRefs:
+          - identifier: main
+            port: 8080
+persistence:
+  data:
+    suffix: data
+    accessMode: ReadWriteOnce
+    size: 2Gi
+    globalMounts:
+      - path: /home/node/trilium-data
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
+secrets:
+  sso:
+    forceRename: trilium-sso
+    stringData:
+      TRILIUM_OAUTH_CLIENT_SECRET: bao:secret/data/trilium/sso#client_secret
