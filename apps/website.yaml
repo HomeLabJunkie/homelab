@@ -135,7 +135,13 @@ configMaps:
         
           add_header X-Content-Type-Options nosniff always;
           add_header Referrer-Policy strict-origin-when-cross-origin always;
-        
+
+          # One canonical address: www redirects to the apex, so /admin/ is only
+          # reachable on the host that Cloudflare Access protects
+          if ($host ~* ^www\.(.+)$) {
+            return 301 https://$1$request_uri;
+          }
+
           location = /healthz {
             access_log off;
             return 200 "ok";
