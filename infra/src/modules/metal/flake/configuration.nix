@@ -7,6 +7,8 @@
   ];
 
   boot.loader.systemd-boot.enable = true;
+  # Keeps /boot (1G) bounded: each kernel + initrd is about 40M
+  boot.loader.systemd-boot.configurationLimit = 10;
   boot.loader.efi.canTouchEfiVariables = true;
 
   nix.settings = {
