@@ -170,6 +170,13 @@ configMaps:
                       - schlagmichdoch/PairDrop
                       - opencloud-eu/opencloud
                       - asciimoo/nogon
+        # Match the Omarchy desktops' JetBrainsMono Nerd Font (installed locally); devices
+        # without it fall back to Glance's bundled JetBrains Mono
+        document:
+          head: |
+            <style>
+              * { font-family: 'JetBrainsMono Nerd Font', 'JetBrainsMono NF', 'JetBrains Mono', monospace !important; }
+            </style>
         branding:
           custom-footer: "<p>Enjoy this homelab? <a href=\"https://github.com/khuedoan/homelab\"\
             \ target=\"_blank\" rel=\"noopener noreferrer\">Star it on GitHub \u2197</a></p>\n"
