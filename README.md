@@ -48,9 +48,9 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 - [x] Monitoring and alerting
 - [x] Automated backup and restore
 - [x] CI: secret scanning and static checks on every PR
-- [ ] Automatic OS rolling upgrade
+- [x] Rolling OS upgrades with approval: Renovate updates NixOS, `just deploy` switches nodes one at a time behind health checks, Kured reboots in a maintenance window
+- [x] Infrastructure tests run against production (smoke test after every deploy, full suite on demand)
 - [ ] Staging environment
-- [ ] Infrastructure tests run against production
 
 ### Apps
 
