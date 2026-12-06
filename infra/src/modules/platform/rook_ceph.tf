@@ -12,7 +12,7 @@ resource "kubernetes_manifest" "rook_ceph" {
       sources = [{
         repoURL        = "ghcr.io/rook"
         chart          = "rook-ceph"
-        targetRevision = "1.21.2"
+        targetRevision = "1.21.3"
         helm = {
           releaseName = "rook-ceph"
           values = yamlencode({
@@ -102,7 +102,7 @@ resource "kubernetes_manifest" "rook_ceph" {
         }, {
         repoURL        = "ghcr.io/rook"
         chart          = "rook-ceph-cluster"
-        targetRevision = "1.21.2"
+        targetRevision = "1.21.3"
         helm = {
           releaseName = "rook-ceph"
           values = yamlencode({
@@ -251,7 +251,7 @@ resource "kubernetes_manifest" "rook_ceph" {
         }, {
         repoURL        = "ghcr.io/piraeusdatastore/helm-charts"
         chart          = "snapshot-controller"
-        targetRevision = "5.4.0"
+        targetRevision = "5.4.1"
         helm = {
           releaseName = "rook-ceph"
           values = yamlencode({
