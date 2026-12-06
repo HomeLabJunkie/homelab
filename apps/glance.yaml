@@ -107,6 +107,9 @@ configMaps:
                           - title: Grafana
                             url: https://grafana.{{ .Values.global.domain }}
                             icon: di:grafana.svg
+                          - title: Status
+                            url: https://status.{{ .Values.global.domain }}
+                            icon: mdi:heart-pulse
                           - title: SSO
                             url: https://auth.{{ .Values.global.domain }}
                             icon: di:kanidm.svg

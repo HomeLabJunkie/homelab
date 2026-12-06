@@ -29,6 +29,13 @@ remote_state {
 
 terraform {
   source = "${find_in_parent_folders("src")}//modules/${local.unit}"
+
+  # The provider lock files are local (gitignored), so let init move them to the
+  # versions Renovate bumps in versions.tf instead of failing on the old pin
+  extra_arguments "init_upgrade" {
+    commands  = ["init"]
+    arguments = ["-upgrade"]
+  }
 }
 
 inputs = {

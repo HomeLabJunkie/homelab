@@ -46,6 +46,7 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 - [x] Private container registry
 - [x] Distributed storage
 - [x] Monitoring and alerting
+- [x] Twice-daily health report page
 - [x] Automated backup and restore
 - [x] CI: secret scanning and static checks on every PR
 - [x] Rolling OS upgrades with approval: Renovate updates NixOS, `just deploy` switches nodes one at a time behind health checks, Kured reboots in a maintenance window
@@ -74,6 +75,7 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 | [Wallos](https://github.com/ellite/Wallos) | Subscription tracking | LAN / VPN |
 | Website | My personal website | Internet |
 | [Kromgo](https://github.com/home-operations/kromgo) | The status badges above | Internet (badges only) |
+| Status page | Health report twice a day: cluster, unraid, pi5 and every endpoint | LAN / VPN |
 
 Plus the platform's own tools: Argo CD, Forgejo, Grafana, Kiali, Kanidm, ntfy, OpenBao and Zot.
 
