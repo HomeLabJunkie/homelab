@@ -113,7 +113,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{app=\"event-exporter\"} | json | type=\"Warning\" | involvedObject_namespace=~\"$namespace|\" | line_format \"{{.involvedObject_namespace}}/{{.involvedObject_kind}}/{{.involvedObject_name}} {{.reason}}: {{.message}}\" |~ \"(?i)$search\"",
+          "expr": "{app=\"event-exporter\"} | json | __error__=\"\" | type=\"Warning\" | involvedObject_namespace=~\"$namespace|\" | line_format \"{{.involvedObject_namespace}}/{{.involvedObject_kind}}/{{.involvedObject_name}} {{.reason}}: {{.message}}\" |~ \"(?i)$search\"",
           "maxLines": 500
         }
       ],
@@ -129,7 +129,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{app=\"event-exporter\"} | json | involvedObject_namespace=~\"$namespace|\" | line_format \"{{.type}} {{.involvedObject_namespace}}/{{.involvedObject_kind}}/{{.involvedObject_name}} {{.reason}}: {{.message}}\" |~ \"(?i)$search\"",
+          "expr": "{app=\"event-exporter\"} | json | __error__=\"\" | involvedObject_namespace=~\"$namespace|\" | line_format \"{{.type}} {{.involvedObject_namespace}}/{{.involvedObject_kind}}/{{.involvedObject_name}} {{.reason}}: {{.message}}\" |~ \"(?i)$search\"",
           "maxLines": 500
         }
       ],

@@ -67,6 +67,12 @@ resource "kubernetes_manifest" "logs" {
                     { apiGroups = [""], resources = ["pods", "nodes", "persistentvolumes", "persistentvolumeclaims", "services", "namespaces"], verbs = ["get"] },
                     { apiGroups = ["apps"], resources = ["deployments", "statefulsets", "daemonsets", "replicasets"], verbs = ["get"] },
                     { apiGroups = ["batch"], resources = ["jobs", "cronjobs"], verbs = ["get"] },
+                    # Custom resources that raise events here
+                    { apiGroups = ["argoproj.io"], resources = ["applications", "applicationsets"], verbs = ["get"] },
+                    { apiGroups = ["velero.io"], resources = ["backups", "restores", "schedules", "datauploads", "datadownloads", "backuprepositories"], verbs = ["get"] },
+                    { apiGroups = ["ceph.rook.io"], resources = ["cephclusters", "cephblockpools", "cephfilesystems", "cephobjectstores"], verbs = ["get"] },
+                    { apiGroups = ["snapshot.storage.k8s.io"], resources = ["volumesnapshots", "volumesnapshotcontents"], verbs = ["get"] },
+                    { apiGroups = ["cert-manager.io"], resources = ["certificates", "certificaterequests"], verbs = ["get"] },
                   ]
                 }
               }
@@ -85,8 +91,11 @@ resource "kubernetes_manifest" "logs" {
                     logLevel           = "error"
                     logFormat          = "json"
                     maxEventAgeSeconds = 60
-                    route              = { routes = [{ match = [{ receiver = "stdout" }] }] }
-                    receivers          = [{ name = "stdout", stdout = { deDot = true } }]
+                    # Fewer client-side throttling notices on stdout
+                    kubeQPS   = 50
+                    kubeBurst = 100
+                    route     = { routes = [{ match = [{ receiver = "stdout" }] }] }
+                    receivers = [{ name = "stdout", stdout = { deDot = true } }]
                   })
                 }
               }
