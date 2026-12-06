@@ -71,6 +71,8 @@ resource "kubernetes_manifest" "monitoring_system" {
                       sequence_id = "watchdog"
                     })
                   }]
+                  }, {
+                  name = "null"
                 }]
                 route = {
                   # Per alert name, so one noisy namespace can't exceed ntfy's message size
@@ -85,6 +87,12 @@ resource "kubernetes_manifest" "monitoring_system" {
                     group_wait      = "0s"
                     group_interval  = "1m"
                     repeat_interval = "5m"
+                    }, {
+                    # Rook's straight-line forecast over every node filesystem; one kernel
+                    # update on /boot reads as "full in 5 days". NodeFilesystemSpaceFillingUp
+                    # and NodeFilesystemAlmostOutOfSpace cover real low-disk cases.
+                    matchers = ["alertname = CephNodeDiskspaceWarning"]
+                    receiver = "null"
                   }]
                 }
               }
