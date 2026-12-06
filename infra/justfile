@@ -27,6 +27,8 @@ deploy:
     python3 ../src/scripts/sso.py .
     python3 ../src/scripts/forgejo.py .
     python3 ../src/scripts/upgrade_nodes.py .
+    # Quick check that the apps still serve; the full suite (just test e2e <env>) stays manual
+    just --justfile ../../justfile --working-directory ../.. test smoke "${PWD##*/}"
 
 # Roll NixOS changes out to the nodes one at a time (add --dry-run to only report)
 [no-cd]
