@@ -107,6 +107,9 @@ configMaps:
                           - title: Grafana
                             url: https://grafana.{{ .Values.global.domain }}
                             icon: di:grafana.svg
+                          - title: Logs
+                            url: https://grafana.{{ .Values.global.domain }}/d/homelab-logs
+                            icon: di:loki.svg
                           - title: Headlamp
                             url: https://headlamp.{{ .Values.global.domain }}
                             icon: di:headlamp.svg
