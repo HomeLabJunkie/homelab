@@ -11,7 +11,7 @@ controllers:
             memory: 512Mi
         image:
           repository: docker.io/actualbudget/actual-server
-          tag: 26.10.0-alpine
+          tag: 26.12.0-alpine
         env:
           ACTUAL_OPENID_ENFORCE: 'true'
           ACTUAL_OPENID_DISCOVERY_URL: 'https://auth.{{ .Values.global.domain }}/oauth2/openid/actualbudget'
