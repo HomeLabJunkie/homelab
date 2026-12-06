@@ -63,21 +63,19 @@ resource "kubernetes_manifest" "velero" {
               }]
             }
             credentials = { existingSecret = "velero-credentials" }
+            # Hourly backups kept 2 days for quick undo, plus a daily one kept 14 days.
+            # Every backup of a changing database adds new chunks, so long hourly
+            # retention filled most of R2's 10 GB free tier (2026-12-06).
             schedules = {
               cluster = {
                 disabled = var.recovery_mode
                 schedule = "0 * * * *"
-                template = {
-                  snapshotMoveData = true
-                  excludedNamespaces = [
-                    "argocd",
-                    "grafana",
-                    "istio-system",
-                    "loki",
-                    "monitoring-system",
-                    "velero",
-                  ]
-                }
+                template = merge(local.velero_backup_template, { ttl = "48h0m0s" })
+              }
+              daily = {
+                disabled = var.recovery_mode
+                schedule = "30 8 * * *" # 2:30 AM Central, before the Kured reboot window
+                template = merge(local.velero_backup_template, { ttl = "336h0m0s" })
               }
             }
             metrics = { serviceMonitor = { enabled = true } }
@@ -97,5 +95,19 @@ resource "kubernetes_manifest" "velero" {
   }
   lifecycle {
     prevent_destroy = true
+  }
+}
+
+locals {
+  velero_backup_template = {
+    snapshotMoveData = true
+    excludedNamespaces = [
+      "argocd",
+      "grafana",
+      "istio-system",
+      "loki",
+      "monitoring-system",
+      "velero",
+    ]
   }
 }
