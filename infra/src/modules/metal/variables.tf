@@ -8,6 +8,8 @@ variable "cluster" {
     init_host          = string
     vip                = string
     load_balancer_cidr = string
+    # Kanidm issuer for kubectl sign-in; leave out to keep certificate-only access
+    oidc_issuer = optional(string)
     network = object({
       prefix_length = number
       gateway       = string

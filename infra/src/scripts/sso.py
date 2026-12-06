@@ -354,6 +354,18 @@ def oauth_clients(domain):
             "redirects": [url("registry", "/zot/auth/callback/oidc")],
         },
         {
+            # kubectl sign-in through kubelogin (kubectl oidc-login), which
+            # listens on localhost:8000, or 18000 when 8000 is taken
+            "name": "kubernetes",
+            "title": "Kubernetes",
+            "landing": url("auth", "/ui/apps"),
+            "icon_url": "https://github.com/kubernetes.png?size=128",
+            "group": "admins",
+            "public": True,
+            "localhost": True,
+            "redirects": ["http://localhost:8000", "http://localhost:18000"],
+        },
+        {
             "name": "openbao",
             "title": "OpenBao",
             "landing": url("openbao", "/"),
@@ -367,7 +379,8 @@ def oauth_clients(domain):
 if __name__ == "__main__":
     target = Path(sys.argv[1]).resolve()
     output = subprocess.check_output(
-        ["terragrunt", "render", "--json"], cwd=target / "platform",
+        ["terragrunt", "render", "--json"],
+        cwd=target / "platform",
     )
     domain = json.loads(output)["inputs"]["domain"]
     kubeconfig = target / "kubeconfig.yaml"
