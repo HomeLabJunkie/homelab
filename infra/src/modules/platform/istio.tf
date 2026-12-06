@@ -11,12 +11,12 @@ resource "kubernetes_manifest" "istio" {
       sources = [{
         repoURL        = "ghcr.io/istio/release/charts"
         chart          = "base"
-        targetRevision = "1.32.0"
+        targetRevision = "1.32.1"
         helm           = { releaseName = "istio" }
         }, {
         repoURL        = "ghcr.io/istio/release/charts"
         chart          = "istiod"
-        targetRevision = "1.32.0"
+        targetRevision = "1.32.1"
         helm = {
           releaseName = "istio"
           values = yamlencode({
@@ -28,7 +28,7 @@ resource "kubernetes_manifest" "istio" {
         }, {
         repoURL        = "ghcr.io/istio/release/charts"
         chart          = "cni"
-        targetRevision = "1.32.0"
+        targetRevision = "1.32.1"
         helm = {
           releaseName = "istio-cni"
           values = yamlencode({
@@ -39,7 +39,7 @@ resource "kubernetes_manifest" "istio" {
         }, {
         repoURL        = "ghcr.io/istio/release/charts"
         chart          = "ztunnel"
-        targetRevision = "1.32.0"
+        targetRevision = "1.32.1"
         helm = {
           releaseName = "ztunnel"
           values = yamlencode({
