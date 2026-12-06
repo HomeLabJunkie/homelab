@@ -204,6 +204,11 @@ resource "kubernetes_manifest" "openbao_resources" {
                               password_hash = "$${bcrypt (randAlphaNum 32)}"
                               token         = "tk_$${randAlphaNum 29}"
                             }
+                            # Uptime Kuma on pi5 publishes with this token
+                            "monitoring-system/ntfy-kuma" = {
+                              password_hash = "$${bcrypt (randAlphaNum 32)}"
+                              token         = "tk_$${randAlphaNum 29}"
+                            }
                             "zot/admin"           = { password = "$${randAlphaNum 32}" }
                             "linkwarden/database" = { password = "$${randAlphaNum 32}" }
                             "linkwarden/app"      = { nextauth_secret = "$${randAlphaNum 48}" }
