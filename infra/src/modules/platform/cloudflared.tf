@@ -34,6 +34,10 @@ resource "kubernetes_manifest" "cloudflared" {
                         service  = "https://public-istio.istio-system"
                       },
                       {
+                        hostname = "ntfy.${var.domain}"
+                        service  = "https://public-istio.istio-system"
+                      },
+                      {
                         # The apex has its own gateway listener and certificate
                         hostname      = var.domain
                         service       = "https://public-istio.istio-system"

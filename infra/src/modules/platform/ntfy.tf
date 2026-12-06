@@ -31,7 +31,8 @@ resource "kubernetes_manifest" "ntfy" {
                       NTFY_CACHE_FILE          = "/var/lib/ntfy/cache.db"
                       NTFY_AUTH_FILE           = "/var/lib/ntfy/auth.db"
                       NTFY_AUTH_DEFAULT_ACCESS = "deny-all"
-                      NTFY_AUTH_ACCESS         = "alerts:alerts:rw"
+                      # alerts: Alertmanager publishes; jeff: the phone app, read-only
+                      NTFY_AUTH_ACCESS = "alerts:alerts:rw,jeff:alerts:ro"
                     }
                     envFrom = [{ secretRef = { name = "ntfy-auth" } }]
                     resources = {
@@ -49,9 +50,12 @@ resource "kubernetes_manifest" "ntfy" {
             service = { main = { controller = "main", ports = { http = { port = 80 } } } }
             route = {
               main = {
-                parentRefs = [{ name = "gateway", namespace = "istio-system", sectionName = "https" }]
-                hostnames  = ["ntfy.${var.domain}"]
-                rules      = [{ backendRefs = [{ identifier = "main", port = 80 }] }]
+                # Public (through the Cloudflare tunnel) so the phone gets alerts away from home;
+                # anonymous access stays denied
+                annotations = { "external-dns.kubernetes.io/cloudflare-proxied" = "true" }
+                parentRefs  = [{ name = "public", namespace = "istio-system", sectionName = "https" }]
+                hostnames   = ["ntfy.${var.domain}"]
+                rules       = [{ backendRefs = [{ identifier = "main", port = 80 }] }]
               }
             }
             persistence = {
@@ -66,7 +70,8 @@ resource "kubernetes_manifest" "ntfy" {
                 suffix      = "auth"
                 annotations = { "argocd.argoproj.io/sync-wave" = "-1" }
                 stringData = {
-                  NTFY_AUTH_USERS  = "alerts:$${bao:secret/data/monitoring-system/ntfy#password_hash}:user"
+                  # jeff's password is in pass (homelab/<env>/openbao/monitoring-system/ntfy-jeff)
+                  NTFY_AUTH_USERS  = "alerts:$${bao:secret/data/monitoring-system/ntfy#password_hash}:user,jeff:$${bao:secret/data/monitoring-system/ntfy-jeff#password_hash}:user"
                   NTFY_AUTH_TOKENS = "alerts:$${bao:secret/data/monitoring-system/ntfy#token}"
                   token            = "bao:secret/data/monitoring-system/ntfy#token"
                 }
