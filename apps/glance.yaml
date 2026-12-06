@@ -170,12 +170,14 @@ configMaps:
                       - schlagmichdoch/PairDrop
                       - opencloud-eu/opencloud
                       - asciimoo/nogon
-        # Match the Omarchy desktops' JetBrainsMono Nerd Font (installed locally); devices
-        # without it fall back to Glance's bundled JetBrains Mono
+        # Match the Omarchy desktops' JetBrainsMono Nerd Font (installed locally; devices
+        # without it fall back to Glance's bundled JetBrains Mono), and 20% larger text
         document:
           head: |
             <style>
               * { font-family: 'JetBrainsMono Nerd Font', 'JetBrainsMono NF', 'JetBrains Mono', monospace !important; }
+              /* Glance sizes everything in rem from a 10px root; 12px makes body text 15.6px instead of 13px */
+              :root { font-size: 12px; }
             </style>
         branding:
           custom-footer: "<p>Enjoy this homelab? <a href=\"https://github.com/khuedoan/homelab\"\
