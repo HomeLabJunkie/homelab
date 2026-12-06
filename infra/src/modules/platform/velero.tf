@@ -38,7 +38,7 @@ resource "kubernetes_manifest" "velero" {
       sources = [{
         repoURL        = "ghcr.io/vmware-tanzu/charts"
         chart          = "velero"
-        targetRevision = "12.2.4"
+        targetRevision = "12.2.5"
         helm = {
           values = yamlencode({
             initContainers = [{
