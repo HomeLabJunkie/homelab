@@ -10,7 +10,7 @@ controllers:
             memory: 256Mi
         image:
           repository: lscr.io/linuxserver/pairdrop
-          tag: 1.10.7
+          tag: 1.11.3
 service:
   main:
     controller: main
