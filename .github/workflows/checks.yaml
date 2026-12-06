@@ -33,7 +33,7 @@ jobs:
           restore-prefixes-first-match: nix-${{ runner.os }}-
           # PR runs restore master's cache; only master saves one
           save: ${{ github.event_name == 'push' }}
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cache/go-build
