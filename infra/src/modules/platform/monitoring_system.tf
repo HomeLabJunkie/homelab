@@ -142,13 +142,13 @@ resource "kubernetes_manifest" "monitoring_system" {
                 ruleSelectorNilUsesHelmValues           = false
                 serviceMonitorSelectorNilUsesHelmValues = false
                 resources = {
-                  limits   = { memory = "1Gi" }
-                  requests = { cpu = "100m", memory = "512Mi" }
+                  limits   = { memory = "3Gi" }
+                  requests = { cpu = "100m", memory = "2Gi" }
                 }
                 scrapeInterval = "60s"
                 containers = [{
                   name = "prometheus"
-                  env  = [{ name = "GOMEMLIMIT", value = "768MiB" }]
+                  env  = [{ name = "GOMEMLIMIT", value = "2560MiB" }]
                 }]
                 retention = "6h"
                 storageSpec = {
