@@ -37,6 +37,7 @@
           jq
           kanidm_1_11
           kubectl
+          kubelogin-oidc
           kubernetes-helm
           mdbook
           mdbook-mermaid

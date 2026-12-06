@@ -43,12 +43,57 @@
     RequiresMountsFor = "/var/lib/rancher/k3s";
   };
 
+  # kubectl sign-in with Kanidm (client "kubernetes" in sso.py, admins only).
+  # The API server keeps working without Kanidm: it retries the issuer in the
+  # background, and the k3s admin certificate on the controller still works.
+  environment.etc."rancher/k3s/authentication-config.yaml" = lib.mkIf (k3s.oidcIssuer != null) {
+    text = builtins.toJSON {
+      apiVersion = "apiserver.config.k8s.io/v1";
+      kind = "AuthenticationConfiguration";
+      jwt = [
+        {
+          issuer = {
+            url = k3s.oidcIssuer;
+            audiences = [ "kubernetes" ];
+          };
+          claimMappings = {
+            username.expression = "'oidc:' + claims.preferred_username";
+            # Kanidm may send groups as name@domain; keep the name. Claims are
+            # untyped, so dyn() is needed before map() (checked against a real
+            # kube-apiserver: without it the API server refuses to start)
+            groups.expression = "has(claims.groups) ? dyn(claims.groups).map(g, 'oidc:' + string(g).split('@')[0]) : []";
+            uid.expression = "claims.sub";
+          };
+        }
+      ];
+    };
+  };
+
   services.k3s = {
     enable = true;
     role = "server";
     manifests.gateway-api.source = pkgs.fetchurl {
       url = "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.0/standard-install.yaml";
       hash = "sha256-akAp5mFEbWSt2GagDs3EDBQhm2h3erYUxc2qwK20gfE=";
+    };
+    manifests.oidc-admins = lib.mkIf (k3s.oidcIssuer != null) {
+      content = {
+        apiVersion = "rbac.authorization.k8s.io/v1";
+        kind = "ClusterRoleBinding";
+        metadata.name = "oidc-admins";
+        roleRef = {
+          apiGroup = "rbac.authorization.k8s.io";
+          kind = "ClusterRole";
+          name = "cluster-admin";
+        };
+        subjects = [
+          {
+            apiGroup = "rbac.authorization.k8s.io";
+            kind = "Group";
+            name = "oidc:admins";
+          }
+        ];
+      };
     };
     clusterInit = k3s.clusterInit;
     serverAddr = if k3s.clusterInit then "" else "https://${k3s.vip}:6443";
@@ -67,6 +112,9 @@
       "--tls-san=${k3s.vip}"
       "--cluster-cidr=10.42.0.0/16"
       "--service-cidr=10.43.0.0/16"
-    ];
+    ]
+    ++ lib.optional (
+      k3s.oidcIssuer != null
+    ) "--kube-apiserver-arg=authentication-config=/etc/rancher/k3s/authentication-config.yaml";
   };
 }

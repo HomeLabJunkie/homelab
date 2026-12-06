@@ -28,6 +28,7 @@
         clusterInit = name == cluster.init_host;
         vip = cluster.vip;
         loadBalancerCIDR = cluster.load_balancer_cidr;
+        oidcIssuer = cluster.oidc_issuer or null;
         nodeIPs = nixpkgs.lib.mapAttrsToList (_: host: host.ip) hosts;
       };
     };

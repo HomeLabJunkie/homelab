@@ -35,3 +35,8 @@ upgrade-nodes *args:
     test "${KUBECONFIG:-}" = "$PWD/kubeconfig.yaml"
 
     python3 ../src/scripts/upgrade_nodes.py . {{ args }}
+
+# Print a kubeconfig that signs in with Kanidm (it holds no credentials)
+[no-cd]
+kubeconfig:
+    python3 ../src/scripts/oidc_kubeconfig.py .
