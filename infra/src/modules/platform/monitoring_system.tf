@@ -48,6 +48,9 @@ resource "kubernetes_manifest" "monitoring_system" {
                   name = "ntfy"
                   webhook_configs = [{
                     url = "http://ntfy.monitoring-system/alerts?template=alertmanager"
+                    # A big group (18 node alerts on 2026-12-06) still exceeds ntfy's
+                    # message size; the payload's truncatedAlerts counts the rest
+                    max_alerts = 5
                     http_config = {
                       authorization = { credentials_file = "/etc/alertmanager/secrets/ntfy-auth/token" }
                     }
