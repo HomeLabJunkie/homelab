@@ -8,7 +8,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/matrix-construct/tuwunel
-          tag: v1.9.4
+          tag: v2.1.0
         env:
           TUWUNEL_CONFIG: /config/tuwunel.toml
         resources:
@@ -35,7 +35,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/krille-chan/fluffychat
-          tag: v2.10.0
+          tag: v2.11.6
         resources:
           requests:
             cpu: 10m
