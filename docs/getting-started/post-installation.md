@@ -14,7 +14,7 @@ cluster-admin). Generate a kubeconfig with no credentials in it on the
 controller:
 
 ```sh
-cd infra/production && just infra kubeconfig > oidc-kubeconfig.yaml
+cd infra/production && just kubeconfig > oidc-kubeconfig.yaml
 ```
 
 Copy it to `~/.kube/config` on the other machine, which needs `kubectl` and
