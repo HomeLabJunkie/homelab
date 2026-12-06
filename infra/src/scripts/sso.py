@@ -367,6 +367,16 @@ def oauth_clients(domain):
             "redirects": ["http://localhost:8000", "http://localhost:18000"],
         },
         {
+            # Headlamp passes the signed-in user's ID token to the API server, which
+            # trusts this client's issuer (k3s-server.nix), so RBAC applies per user
+            "name": "headlamp",
+            "title": "Headlamp",
+            "landing": url("headlamp", "/"),
+            "icon_url": "https://raw.githubusercontent.com/kubernetes-sigs/headlamp/v0.46.0/frontend/public/apple-touch-icon.png",
+            "group": "admins",
+            "redirects": [url("headlamp", "/oidc-callback")],
+        },
+        {
             "name": "openbao",
             "title": "OpenBao",
             "landing": url("openbao", "/"),
