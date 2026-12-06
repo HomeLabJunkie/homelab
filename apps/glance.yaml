@@ -73,6 +73,24 @@ configMaps:
                           - title: Excalidraw
                             url: https://draw.{{ .Values.global.domain }}
                             icon: di:excalidraw.svg
+                          - title: Notes
+                            url: https://trilium.{{ .Values.global.domain }}
+                            icon: di:trilium.svg
+                          - title: Passwords
+                            url: https://vaultwarden.{{ .Values.global.domain }}
+                            icon: di:vaultwarden.svg
+                          - title: Linkwarden
+                            url: https://linkwarden.{{ .Values.global.domain }}
+                            icon: di:linkwarden.png
+                          - title: Subscriptions
+                            url: https://wallos.{{ .Values.global.domain }}
+                            icon: di:wallos.png
+                          - title: Overnights
+                            url: https://custody.{{ .Values.global.domain }}
+                            icon: mdi:calendar-month-outline
+                          - title: Website
+                            url: https://www.{{ .Values.global.domain }}
+                            icon: mdi:web
                       - title: Development
                         links:
                           - title: Forgejo
