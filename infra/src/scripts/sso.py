@@ -245,11 +245,12 @@ def oauth_clients(domain):
 
     return [
         {
+            # Nogon (renamed from Hister); the client ID stays "hister"
             "name": "hister",
-            "title": "Hister",
-            "landing": url("hister", "/"),
-            "icon_url": "https://raw.githubusercontent.com/asciimoo/hister/v0.21.0/assets/logo.svg",
-            "redirects": [url("hister", "/api/oauth/callback?provider=oidc")],
+            "title": "Nogon",
+            "landing": url("nogon", "/"),
+            "icon_url": "https://raw.githubusercontent.com/asciimoo/nogon/v0.22.0/assets/logo.svg",
+            "redirects": [url("nogon", "/api/oauth/callback?provider=oidc")],
         },
         {
             "name": "grafana",
