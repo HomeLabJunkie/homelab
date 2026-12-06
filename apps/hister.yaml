@@ -1,3 +1,5 @@
+# Nogon (renamed from Hister in v0.22.0). The app, namespace, data volume, SSO
+# client ID and OpenBao path keep the name "hister" so the existing data stays put.
 controllers:
   main:
     strategy: Recreate
@@ -7,15 +9,17 @@ controllers:
     containers:
       main:
         image:
-          repository: ghcr.io/asciimoo/hister
+          repository: ghcr.io/asciimoo/nogon
           tag: v0.22.0
         env:
-          HISTER__SERVER__BASE_URL: 'https://hister.{{ .Values.global.domain }}'
-          HISTER__APP__USER_HANDLING: 'true'
-          HISTER__SERVER__OAUTH_ONLY: 'true'
-          HISTER__SERVER__OAUTH__OIDC__CLIENT_ID: hister
-          HISTER__SERVER__OAUTH__OIDC__CONFIGURATION_URL: 'https://auth.{{ .Values.global.domain }}/oauth2/openid/hister/.well-known/openid-configuration'
-          HISTER__SERVER__OAUTH__OIDC__IDENTITY_CLAIM: sub
+          # Pin the data directory the image uses, so a future default can't switch to an empty one
+          NOGON_DATA_DIR: /hister/data
+          NOGON__SERVER__BASE_URL: 'https://nogon.{{ .Values.global.domain }}'
+          NOGON__APP__USER_HANDLING: 'true'
+          NOGON__SERVER__OAUTH_ONLY: 'true'
+          NOGON__SERVER__OAUTH__OIDC__CLIENT_ID: hister
+          NOGON__SERVER__OAUTH__OIDC__CONFIGURATION_URL: 'https://auth.{{ .Values.global.domain }}/oauth2/openid/hister/.well-known/openid-configuration'
+          NOGON__SERVER__OAUTH__OIDC__IDENTITY_CLAIM: sub
         envFrom:
           - secretRef:
               identifier: sso
@@ -32,7 +36,7 @@ route:
         namespace: istio-system
         sectionName: https
     hostnames:
-      - 'hister.{{ .Values.global.domain }}'
+      - 'nogon.{{ .Values.global.domain }}'
     rules:
       - backendRefs:
           - identifier: main
@@ -46,4 +50,4 @@ persistence:
 secrets:
   sso:
     stringData:
-      HISTER__SERVER__OAUTH__OIDC__CLIENT_SECRET: bao:secret/data/hister/sso#client_secret
+      NOGON__SERVER__OAUTH__OIDC__CLIENT_SECRET: bao:secret/data/hister/sso#client_secret

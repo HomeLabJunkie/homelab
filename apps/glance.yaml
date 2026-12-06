@@ -67,8 +67,8 @@ configMaps:
                           - title: Photos
                             url: https://photos.{{ .Values.global.domain }}
                             icon: di:immich.svg
-                          - title: Hister
-                            url: https://hister.{{ .Values.global.domain }}
+                          - title: Nogon
+                            url: https://nogon.{{ .Values.global.domain }}
                             icon: mdi:magnify
                           - title: Excalidraw
                             url: https://draw.{{ .Values.global.domain }}
@@ -166,7 +166,7 @@ configMaps:
                       - immich-app/immich
                       - schlagmichdoch/PairDrop
                       - opencloud-eu/opencloud
-                      - asciimoo/hister
+                      - asciimoo/nogon
         branding:
           custom-footer: "<p>Enjoy this homelab? <a href=\"https://github.com/khuedoan/homelab\"\
             \ target=\"_blank\" rel=\"noopener noreferrer\">Star it on GitHub \u2197</a></p>\n"
