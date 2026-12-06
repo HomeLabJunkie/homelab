@@ -107,6 +107,9 @@ configMaps:
                           - title: Grafana
                             url: https://grafana.{{ .Values.global.domain }}
                             icon: di:grafana.svg
+                          - title: Headlamp
+                            url: https://headlamp.{{ .Values.global.domain }}
+                            icon: di:headlamp.svg
                           - title: Status
                             url: https://status.{{ .Values.global.domain }}
                             icon: mdi:heart-pulse

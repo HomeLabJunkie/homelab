@@ -77,7 +77,7 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 | [Kromgo](https://github.com/home-operations/kromgo) | The status badges above | Internet (badges only) |
 | Status page | Health report twice a day: cluster, unraid, pi5 and every endpoint | LAN / VPN |
 
-Plus the platform's own tools: Argo CD, Forgejo, Grafana, Kiali, Kanidm, ntfy, OpenBao and Zot.
+Plus the platform's own tools: Argo CD, Forgejo, Grafana, Headlamp, Kiali, Kanidm, ntfy, OpenBao and Zot.
 
 ### Tech stack
 

@@ -50,22 +50,23 @@
     text = builtins.toJSON {
       apiVersion = "apiserver.config.k8s.io/v1";
       kind = "AuthenticationConfiguration";
-      jwt = [
-        {
-          issuer = {
-            url = k3s.oidcIssuer;
-            audiences = [ "kubernetes" ];
-          };
-          claimMappings = {
-            username.expression = "'oidc:' + claims.preferred_username";
-            # Kanidm may send groups as name@domain; keep the name. Claims are
-            # untyped, so dyn() is needed before map() (checked against a real
-            # kube-apiserver: without it the API server refuses to start)
-            groups.expression = "has(claims.groups) ? dyn(claims.groups).map(g, 'oidc:' + string(g).split('@')[0]) : []";
-            uid.expression = "claims.sub";
-          };
-        }
-      ];
+      # Kanidm gives every OAuth2 client its own issuer (.../oauth2/openid/<client>),
+      # so each client that passes tokens to the API server gets its own entry:
+      # kubernetes (kubectl through kubelogin) and headlamp (the web UI)
+      jwt = map (client: {
+        issuer = {
+          url = "${builtins.dirOf k3s.oidcIssuer}/${client}";
+          audiences = [ client ];
+        };
+        claimMappings = {
+          username.expression = "'oidc:' + claims.preferred_username";
+          # Kanidm may send groups as name@domain; keep the name. Claims are
+          # untyped, so dyn() is needed before map() (checked against a real
+          # kube-apiserver: without it the API server refuses to start)
+          groups.expression = "has(claims.groups) ? dyn(claims.groups).map(g, 'oidc:' + string(g).split('@')[0]) : []";
+          uid.expression = "claims.sub";
+        };
+      }) [ "kubernetes" "headlamp" ];
     };
   };
 
