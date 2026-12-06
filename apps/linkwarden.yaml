@@ -11,6 +11,8 @@ controllers:
           NEXTAUTH_URL: 'https://linkwarden.{{ .Values.global.domain }}/api/v1/auth'
           NEXT_PUBLIC_DISABLE_REGISTRATION: 'true'
           ARCHIVE_TAKE_COUNT: '2'
+          # A bookmark holder only: no screenshot, PDF, single-file HTML, readable or preview copies
+          DISABLE_PRESERVATION: 'true'
         envFrom:
           - secretRef:
               name: linkwarden-app
@@ -78,6 +80,10 @@ route:
 persistence:
   data:
     suffix: data
+    # Only Linkwarden's own files (page copies); bookmarks live in the database,
+    # which is backed up. Page saving is off (DISABLE_PRESERVATION).
+    labels:
+      velero.io/exclude-from-backup: 'true'
     accessMode: ReadWriteOnce
     size: 10Gi
     advancedMounts:
