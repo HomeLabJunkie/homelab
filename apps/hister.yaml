@@ -8,7 +8,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/asciimoo/hister
-          tag: v0.21.0
+          tag: v0.22.0
         env:
           HISTER__SERVER__BASE_URL: 'https://hister.{{ .Values.global.domain }}'
           HISTER__APP__USER_HANDLING: 'true'
