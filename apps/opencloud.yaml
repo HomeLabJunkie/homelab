@@ -8,7 +8,7 @@ controllers:
     defaultContainerOptions:
       image:
         repository: docker.io/opencloudeu/opencloud-rolling
-        tag: 8.1.0
+        tag: 9.2.0
     initContainers:
       config:
         command: [/bin/sh, -ec]
