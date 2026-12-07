@@ -303,7 +303,9 @@ def oauth_clients(domain):
             "landing": url("chat", "/"),
             "icon_url": "https://raw.githubusercontent.com/krille-chan/fluffychat/main/assets/logo/mini/logo_mini.png",
             "redirects": [
-                url("matrix", "/_matrix/client/unstable/login/sso/callback/matrix")
+                # Tuwunel 2.1+ (MSC2324); the old path is for 1.x and can go after the upgrade
+                url("matrix", "/_tuwunel/sso/callback/matrix"),
+                url("matrix", "/_matrix/client/unstable/login/sso/callback/matrix"),
             ],
         },
         {
