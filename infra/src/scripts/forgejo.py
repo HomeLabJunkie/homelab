@@ -4,6 +4,7 @@ import os
 import secrets
 import subprocess
 import sys
+import time
 from contextlib import contextmanager
 from pathlib import Path
 from uuid import UUID
@@ -132,6 +133,78 @@ def push(session, domain, repository, target):
     )
 
 
+def github_url(repository):
+    """The public HTTPS URL of the repository's GitHub origin, or None."""
+    origin = subprocess.run(
+        ["git", "remote", "get-url", "origin"],
+        cwd=repository,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    for prefix in ("git@github.com:", "ssh://git@github.com/", "https://github.com/"):
+        if origin.startswith(prefix):
+            path = origin.removeprefix(prefix).removesuffix(".git")
+            return f"https://github.com/{path}.git"
+    return None
+
+
+def mirror(session, domain, repository, target):
+    """Keep ops/homelab a pull mirror of GitHub, so merged changes reach ArgoCD
+    within minutes without a deploy. A pushed copy from before the mirror is
+    renamed to homelab-pushed-<date> (kept, not deleted) and replaced. Without a
+    GitHub origin the checkout is pushed as before."""
+    api = f"https://git.{domain}/api/v1"
+    source = github_url(repository)
+    if source is None:
+        push(session, domain, repository, target)
+        return
+
+    existing = request(session, "GET", f"{api}/repos/ops/homelab")
+    if existing is not None and not existing["mirror"]:
+        backup = f"homelab-pushed-{time.strftime('%Y%m%d')}"
+        request(session, "PATCH", f"{api}/repos/ops/homelab", json={"name": backup})
+        print(f"Renamed the pushed ops/homelab to ops/{backup}; creating the mirror")
+        existing = None
+
+    if existing is None:
+        request(
+            session,
+            "POST",
+            f"{api}/repos/migrate",
+            json={
+                "clone_addr": source,
+                "repo_owner": "ops",
+                "repo_name": "homelab",
+                "service": "git",
+                "mirror": True,
+                "mirror_interval": "3m",
+                "private": False,
+                "description": f"Pull mirror of {source}",
+            },
+        )
+    else:
+        request(session, "POST", f"{api}/repos/ops/homelab/mirror-sync")
+
+    # Wait for GitHub's master to arrive, so the rest of the deploy sees it
+    wanted = subprocess.check_output(
+        ["git", "ls-remote", source, "refs/heads/master"], text=True
+    ).split()[0]
+    for _ in range(40):
+        branch = request(session, "GET", f"{api}/repos/ops/homelab/branches/master")
+        if branch and branch["commit"]["id"] == wanted:
+            break
+        time.sleep(3)
+    else:
+        print("Warning: the Forgejo mirror has not caught up with GitHub yet", file=sys.stderr)
+
+    local = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repository, text=True).strip()
+    if local != wanted:
+        print(
+            f"Note: ArgoCD deploys GitHub master ({wanted[:8]}), not this checkout ({local[:8]})",
+            file=sys.stderr,
+        )
+
+
 def forgejo_command(kubeconfig):
     return [
         "kubectl",
@@ -237,7 +310,7 @@ def setup(domain, bao, repository, target, kubeconfig):
     with forgejo(bao) as session:
         configure_organization(session, domain)
         team = configure_team(session, domain)
-        push(session, domain, repository, target)
+        mirror(session, domain, repository, target)
         configure_runner(bao, kubeconfig)
         bot = configure_bot(session, domain)
         request(
