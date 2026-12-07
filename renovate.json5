@@ -47,6 +47,20 @@
   },
   "packageRules": [
     {
+      // App image patch/minor/digest bumps merge themselves once the required checks
+      // pass; Forgejo mirrors GitHub, so ArgoCD rolls them out within minutes.
+      // Majors, infra/*.tf (needs a deploy) and lock files stay manual.
+      "matchFileNames": [
+        "apps/*.yaml"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "automerge": true
+    },
+    {
       // A Postgres major needs a data migration (pg_upgrade or a CNPG import), never a tag bump
       "matchPackageNames": [
         "docker.io/library/postgres",
