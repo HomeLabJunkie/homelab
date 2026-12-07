@@ -117,7 +117,7 @@ locals {
             { apiGroups = [""], resources = ["nodes", "pods", "persistentvolumeclaims"], verbs = ["get", "list"] },
             { apiGroups = ["argoproj.io"], resources = ["applications"], verbs = ["get", "list"] },
             { apiGroups = ["ceph.rook.io"], resources = ["cephclusters"], verbs = ["get", "list"] },
-            { apiGroups = ["velero.io"], resources = ["backups", "backupstoragelocations"], verbs = ["get", "list"] },
+            { apiGroups = ["velero.io"], resources = ["backups", "backupstoragelocations", "schedules"], verbs = ["get", "list"] },
             { apiGroups = ["cert-manager.io"], resources = ["certificates"], verbs = ["get", "list"] },
             { apiGroups = ["gateway.networking.k8s.io"], resources = ["gateways", "httproutes"], verbs = ["get", "list"] },
           ]
