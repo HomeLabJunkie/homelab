@@ -1,6 +1,7 @@
 import base64
 import json
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -141,11 +142,21 @@ def github_url(repository):
         capture_output=True,
         text=True,
     ).stdout.strip()
-    for prefix in ("git@github.com:", "ssh://git@github.com/", "https://github.com/"):
-        if origin.startswith(prefix):
-            path = origin.removeprefix(prefix).removesuffix(".git")
-            return f"https://github.com/{path}.git"
-    return None
+    match = re.fullmatch(
+        r"(?:https://|ssh://)?(?:[^@/]+@)?([^:/]+)[:/](?:\d+/)?([^/]+/[^/]+?)(?:\.git)?/?",
+        origin,
+    )
+    if not match:
+        return None
+    host, path = match.groups()
+    if host != "github.com" and not origin.startswith("https://"):
+        # An SSH alias (e.g. a Host entry for a deploy key): ask ssh what it means
+        config = subprocess.run(["ssh", "-G", host], capture_output=True, text=True).stdout
+        host = next(
+            (line.split()[1] for line in config.splitlines() if line.startswith("hostname ")),
+            host,
+        )
+    return f"https://github.com/{path}.git" if host == "github.com" else None
 
 
 def mirror(session, domain, repository, target):
