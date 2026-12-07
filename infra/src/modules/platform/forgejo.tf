@@ -55,6 +55,8 @@ resource "kubernetes_manifest" "forgejo" {
                   OFFLINE_MODE = true
                 }
                 webhook = { ALLOWED_HOST_LIST = "private" }
+                # ops/homelab pulls from GitHub every 3 minutes (forgejo.py sets the interval)
+                mirror = { MIN_INTERVAL = "1m" }
               }
             }
             persistence = {
