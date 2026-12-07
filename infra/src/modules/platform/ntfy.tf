@@ -32,8 +32,9 @@ resource "kubernetes_manifest" "ntfy" {
                       NTFY_AUTH_FILE           = "/var/lib/ntfy/auth.db"
                       NTFY_AUTH_DEFAULT_ACCESS = "deny-all"
                       # alerts: Alertmanager publishes; kuma: Uptime Kuma on pi5, publish only;
+                      # status: the twice-daily status report, publish only;
                       # jeff: the phone app, read-only
-                      NTFY_AUTH_ACCESS = "alerts:alerts:rw,kuma:alerts:wo,jeff:alerts:ro"
+                      NTFY_AUTH_ACCESS = "alerts:alerts:rw,kuma:alerts:wo,status:alerts:wo,jeff:alerts:ro"
                     }
                     envFrom = [{ secretRef = { name = "ntfy-auth" } }]
                     resources = {
@@ -72,8 +73,8 @@ resource "kubernetes_manifest" "ntfy" {
                 annotations = { "argocd.argoproj.io/sync-wave" = "-1" }
                 stringData = {
                   # jeff's password is in pass (homelab/<env>/openbao/monitoring-system/ntfy-jeff)
-                  NTFY_AUTH_USERS  = "alerts:$${bao:secret/data/monitoring-system/ntfy#password_hash}:user,jeff:$${bao:secret/data/monitoring-system/ntfy-jeff#password_hash}:user,kuma:$${bao:secret/data/monitoring-system/ntfy-kuma#password_hash}:user"
-                  NTFY_AUTH_TOKENS = "alerts:$${bao:secret/data/monitoring-system/ntfy#token},kuma:$${bao:secret/data/monitoring-system/ntfy-kuma#token}"
+                  NTFY_AUTH_USERS  = "alerts:$${bao:secret/data/monitoring-system/ntfy#password_hash}:user,jeff:$${bao:secret/data/monitoring-system/ntfy-jeff#password_hash}:user,kuma:$${bao:secret/data/monitoring-system/ntfy-kuma#password_hash}:user,status:$${bao:secret/data/monitoring-system/ntfy-status-login#password_hash}:user"
+                  NTFY_AUTH_TOKENS = "alerts:$${bao:secret/data/monitoring-system/ntfy#token},kuma:$${bao:secret/data/monitoring-system/ntfy-kuma#token},status:$${bao:secret/data/monitoring-system/ntfy-status#token}"
                   token            = "bao:secret/data/monitoring-system/ntfy#token"
                 }
               }
