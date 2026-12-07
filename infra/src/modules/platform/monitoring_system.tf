@@ -148,6 +148,19 @@ resource "kubernetes_manifest" "monitoring_system" {
                 namespaceSelector = { matchNames = ["istio-system"] }
                 selector          = { matchLabels = { app = "istiod" } }
                 endpoints         = [{ port = "http-monitoring" }]
+                }, {
+                # Argo CD installs before the monitoring stack, so its chart can't
+                # create ServiceMonitors; its metrics Services are scraped from here
+                name              = "argocd"
+                namespaceSelector = { matchNames = ["argocd"] }
+                selector = {
+                  matchExpressions = [{
+                    key      = "app.kubernetes.io/name"
+                    operator = "In"
+                    values   = ["argocd-metrics", "argocd-server-metrics", "argocd-repo-server-metrics"]
+                  }]
+                }
+                endpoints = [{ port = "http-metrics" }]
               }]
               prometheusSpec = {
                 ruleSelectorNilUsesHelmValues           = false
