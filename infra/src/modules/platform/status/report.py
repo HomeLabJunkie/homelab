@@ -535,6 +535,13 @@ def collect_backups(kube, sec):
         phase = loc.get("status", {}).get("phase", "Unknown")
         if phase != "Available":
             sec.flag(CRIT, f"Backup location {loc['metadata']['name']} is {phase}")
+    # An hourly schedule (hour field "*") should be at most a few hours old;
+    # anything else runs about daily
+    hourly = {
+        sch["metadata"]["name"]: sch.get("spec", {}).get("schedule", "").split()[1:2]
+        == ["*"]
+        for sch in kube.items("velero.io/v1", "schedules", "velero")
+    }
     sets = {}
     for b in kube.items("velero.io/v1", "backups", "velero"):
         key = b["metadata"].get("labels", {}).get("velero.io/schedule-name") or "manual"
@@ -547,10 +554,11 @@ def collect_backups(kube, sec):
         phase = last.get("status", {}).get("phase", "")
         st = OK
         if key != "manual":
-            if age is None or age > 26 * 3600:
+            warn_h, crit_h = (3, 26) if hourly.get(key, True) else (26, 50)
+            if age is None or age > crit_h * 3600:
                 st = CRIT
-                sec.flag(CRIT, f"Velero {key}: no completed backup in 26h")
-            elif age > 3 * 3600:  # the schedule is hourly
+                sec.flag(CRIT, f"Velero {key}: no completed backup in {crit_h}h")
+            elif age > warn_h * 3600:
                 st = WARN
                 sec.flag(
                     WARN, f"Velero {key}: last completed backup {human_age(age)} ago"
@@ -648,11 +656,26 @@ def collect_alerts(sec):
         summary = a.get("annotations", {}).get("summary") or a.get(
             "annotations", {}
         ).get("description", "")
-        target = lbl.get("namespace", "") + (
-            "/" + (lbl.get("pod") or lbl.get("instance") or "")
-            if (lbl.get("pod") or lbl.get("instance"))
-            else ""
+        # Name the object the alert is about, before the pod or instance that
+        # exported the metric (kube-state-metrics alerts carry its own pod label)
+        obj = next(
+            (
+                lbl[k]
+                for k in (
+                    "deployment",
+                    "statefulset",
+                    "daemonset",
+                    "job_name",
+                    "cronjob",
+                    "persistentvolumeclaim",
+                    "pod",
+                    "instance",
+                )
+                if lbl.get(k)
+            ),
+            "",
         )
+        target = lbl.get("namespace", "") + ("/" + obj if obj else "")
         sec.flag(st, f"{name} ({sev}){': ' + target if target else ''}")
         started = parse_time(a.get("startsAt"))
         rows.append(
