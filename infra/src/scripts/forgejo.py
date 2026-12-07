@@ -150,15 +150,21 @@ def github_url(repository):
 
 def mirror(session, domain, repository, target):
     """Keep ops/homelab a pull mirror of GitHub, so merged changes reach ArgoCD
-    within minutes without a deploy. A repository that is still a pushed copy
-    (made before the mirror) keeps being pushed until it is renamed away; the
-    next deploy then creates the mirror."""
+    within minutes without a deploy. A pushed copy from before the mirror is
+    renamed to homelab-pushed-<date> (kept, not deleted) and replaced. Without a
+    GitHub origin the checkout is pushed as before."""
     api = f"https://git.{domain}/api/v1"
     source = github_url(repository)
-    existing = request(session, "GET", f"{api}/repos/ops/homelab")
-    if source is None or (existing is not None and not existing["mirror"]):
+    if source is None:
         push(session, domain, repository, target)
         return
+
+    existing = request(session, "GET", f"{api}/repos/ops/homelab")
+    if existing is not None and not existing["mirror"]:
+        backup = f"homelab-pushed-{time.strftime('%Y%m%d')}"
+        request(session, "PATCH", f"{api}/repos/ops/homelab", json={"name": backup})
+        print(f"Renamed the pushed ops/homelab to ops/{backup}; creating the mirror")
+        existing = None
 
     if existing is None:
         request(
