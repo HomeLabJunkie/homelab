@@ -15,6 +15,41 @@ resource "kubernetes_manifest" "grafana" {
         helm = {
           releaseName = "grafana"
           values = yamlencode({
+            # Community dashboards from grafana.com, downloaded when Grafana starts.
+            # Pinned revisions; the ${DS_PROMETHEUS} placeholder some of them carry becomes our Prometheus.
+            dashboardProviders = {
+              "dashboardproviders.yaml" = {
+                apiVersion = 1
+                providers = [{
+                  name            = "community"
+                  orgId           = 1
+                  folder          = "Community"
+                  type            = "file"
+                  disableDeletion = true
+                  editable        = false
+                  options         = { path = "/var/lib/grafana/dashboards/community" }
+                }]
+              }
+            }
+            dashboards = {
+              community = {
+                for name, d in {
+                  ceph-cluster        = { id = 2842, revision = 18 }
+                  ceph-osd            = { id = 5336, revision = 9 }
+                  ceph-pools          = { id = 5342, revision = 9 }
+                  velero              = { id = 23838, revision = 1 }
+                  cert-manager        = { id = 20842, revision = 3 }
+                  node-exporter-full  = { id = 1860, revision = 46 }
+                  istio-ztunnel       = { id = 21306, revision = 117 }
+                  istio-control-plane = { id = 7645, revision = 349 }
+                  argocd              = { id = 14584, revision = 1 }
+                  } : name => {
+                  gnetId     = d.id
+                  revision   = d.revision
+                  datasource = [{ name = "DS_PROMETHEUS", value = "prometheus" }] # the Prometheus data source uid
+                }
+              }
+            }
             sidecar = {
               # TODO: Revisit resource sizing after measuring usage.
               resources = { requests = { cpu = "10m", memory = "32Mi" } }
