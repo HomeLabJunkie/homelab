@@ -131,6 +131,35 @@ configMaps:
                           - title: Kiali
                             url: https://kiali.{{ .Values.global.domain }}
                             icon: mdi:graph-outline
+                      - title: Dashboards
+                        links:
+                          - title: Ceph cluster
+                            url: https://grafana.{{ .Values.global.domain }}/d/tbO9LAiZK
+                            icon: di:ceph.svg
+                          - title: Ceph OSDs
+                            url: https://grafana.{{ .Values.global.domain }}/d/Fj5fAfzik
+                            icon: di:ceph.svg
+                          - title: Ceph pools
+                            url: https://grafana.{{ .Values.global.domain }}/d/-gtf0Bzik
+                            icon: di:ceph.svg
+                          - title: Nodes
+                            url: https://grafana.{{ .Values.global.domain }}/d/rYdddlPWk
+                            icon: di:prometheus.svg
+                          - title: Velero backups
+                            url: https://grafana.{{ .Values.global.domain }}/d/ozk-vlr-mon
+                            icon: di:velero.svg
+                          - title: Certificates
+                            url: https://grafana.{{ .Values.global.domain }}/d/cdhrcds8aosg0c
+                            icon: di:cert-manager.svg
+                          - title: ArgoCD metrics
+                            url: https://grafana.{{ .Values.global.domain }}/d/qPkgGHg7k
+                            icon: di:argo-cd.svg
+                          - title: Istio control plane
+                            url: https://grafana.{{ .Values.global.domain }}/d/1813f692a8e4ac77155348d4c7d2fba8
+                            icon: di:istio.svg
+                          - title: Istio ztunnel
+                            url: https://grafana.{{ .Values.global.domain }}/d/12c58766acc81a1c835dd5059eaf2741
+                            icon: di:istio.svg
                   - type: bookmarks
                     groups:
                       - links:
