@@ -30,7 +30,10 @@ resource "kubernetes_manifest" "forgejo_runners" {
                     image = {
                       # TODO switch to nix flake when we have nix cache
                       repository = "nixery.dev/shell/git/go/gcc/just/golangci-lint/terragrunt/opentofu/python3/nodejs/forgejo-runner/dumb-init/nix"
-                      tag        = "latest@sha256:caca8c757c0a5246d28987350f1142592166d6d4d4395d8565fb11cc49aaf05c"
+                      # Nixery builds images on request and keeps none, so a digest pin breaks
+                      # once nixery moves on; a nixpkgs commit as the tag always rebuilds the same
+                      # packages (this one is flake.lock's nixpkgs)
+                      tag = "687f05a9184cad4eaf905c48b63649e3a86f5433"
                     }
                     command = ["/bin/dumb-init", "--"]
                     args = [
