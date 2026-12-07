@@ -174,14 +174,18 @@ resource "kubernetes_manifest" "monitoring_system" {
                   name = "prometheus"
                   env  = [{ name = "GOMEMLIMIT", value = "2560MiB" }]
                 }]
-                retention = "6h"
+                # 15 days of history for the dashboards; the size cap keeps it inside the
+                # volume. monitoring-system is not in Velero backups, so this stays on Ceph
+                # (grow the existing PVC by hand when changing the size; the operator won't)
+                retention     = "15d"
+                retentionSize = "35GB"
                 storageSpec = {
                   volumeClaimTemplate = {
                     spec = {
                       accessModes = ["ReadWriteOnce"]
                       resources = {
                         requests = {
-                          storage = "2Gi"
+                          storage = "40Gi"
                         }
                       }
                     }
