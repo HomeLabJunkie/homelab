@@ -43,6 +43,9 @@ ALERTMANAGER = os.environ.get(
     "http://alertmanager-operated.monitoring-system.svc.cluster.local:9093",
 )
 LAN_GATEWAY = os.environ.get("LAN_GATEWAY", "gateway")
+NTFY_URL = os.environ.get("NTFY_URL", "")
+NTFY_TOKEN_FILE = os.environ.get("NTFY_TOKEN_FILE", "/etc/status/ntfy/token")
+STATUS_URL = os.environ.get("STATUS_URL", "")
 HISTORY_DAYS = 30
 
 OK, WARN, CRIT, UNKNOWN = "ok", "warn", "crit", "unknown"
@@ -1186,6 +1189,39 @@ def render(sections, overall, history, duration):
     return "".join(parts)
 
 
+def notify(sections, overall):
+    """Push a short summary to ntfy when the report is not all healthy; quiet otherwise."""
+    if overall == OK or not NTFY_URL or not os.path.exists(NTFY_TOKEN_FILE):
+        return
+    with open(NTFY_TOKEN_FILE) as f:
+        token = f.read().strip()
+    findings = [
+        f"{s.title}: {text}"
+        for s in sections
+        for st, text in s.notes
+        if st in (WARN, CRIT, UNKNOWN)
+    ]
+    body = "\n".join(findings[:8]) or "See the status page"
+    if len(findings) > 8:
+        body += f"\n…and {len(findings) - 8} more"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Title": f"Homelab status: {LABEL[overall]}",
+        "Priority": "high" if overall == CRIT else "default",
+        "Tags": "rotating_light" if overall == CRIT else "warning",
+    }
+    if STATUS_URL:
+        headers["Click"] = STATUS_URL
+    req = urllib.request.Request(
+        NTFY_URL, data=body.encode(), headers=headers, method="POST"
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            print(f"ntfy: sent ({resp.status})", flush=True)
+    except Exception as exc:  # the page matters more than the push
+        print(f"ntfy: not sent: {type(exc).__name__}: {str(exc)[:200]}", flush=True)
+
+
 def main():
     start = time.monotonic()
     kube = Kube()
@@ -1279,6 +1315,7 @@ def main():
         f"Overall: {overall}; wrote {len(page)} bytes to {NAMESPACE}/{PAGE_CONFIGMAP}",
         flush=True,
     )
+    notify(sections, overall)
 
 
 if __name__ == "__main__":

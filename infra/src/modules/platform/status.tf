@@ -70,6 +70,9 @@ locals {
             env = {
               HOME                    = "/tmp"
               PYTHONDONTWRITEBYTECODE = "1"
+              # A run that is not all healthy also pushes a summary to the phone
+              NTFY_URL   = "http://ntfy.monitoring-system/alerts"
+              STATUS_URL = "https://status.${var.domain}"
             }
             securityContext = local.status_security_context
             resources = {
@@ -166,6 +169,12 @@ locals {
         annotations = { "argocd.argoproj.io/sync-wave" = "-1" }
         stringData  = { id_ed25519 = "bao:secret/data/status/ssh#key" }
       }
+      # Publish-only ntfy token (user status); the same value is in
+      # monitoring-system/ntfy-status for ntfy itself. Both come from pass.
+      ntfy = {
+        annotations = { "argocd.argoproj.io/sync-wave" = "-1" }
+        stringData  = { token = "bao:secret/data/status/ntfy#token" }
+      }
     }
     persistence = {
       config = {
@@ -178,6 +187,12 @@ locals {
         identifier     = "ssh"
         defaultMode    = 256 # 0400
         advancedMounts = { report = { main = [{ path = "/etc/status/ssh", readOnly = true }] } }
+      }
+      ntfy = {
+        type           = "secret"
+        identifier     = "ntfy"
+        defaultMode    = 256 # 0400
+        advancedMounts = { report = { main = [{ path = "/etc/status/ntfy", readOnly = true }] } }
       }
       # Written by the report; optional so nginx starts before the first run
       page = {
