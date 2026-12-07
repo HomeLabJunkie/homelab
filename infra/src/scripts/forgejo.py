@@ -168,7 +168,7 @@ def mirror(session, domain, repository, target):
     source = github_url(repository)
     if source is None:
         push(session, domain, repository, target)
-        return
+        return False
 
     existing = request(session, "GET", f"{api}/repos/ops/homelab")
     if existing is not None and not existing["mirror"]:
@@ -214,6 +214,7 @@ def mirror(session, domain, repository, target):
             f"Note: ArgoCD deploys GitHub master ({wanted[:8]}), not this checkout ({local[:8]})",
             file=sys.stderr,
         )
+    return True
 
 
 def forgejo_command(kubeconfig):
@@ -321,7 +322,7 @@ def setup(domain, bao, repository, target, kubeconfig):
     with forgejo(bao) as session:
         configure_organization(session, domain)
         team = configure_team(session, domain)
-        mirror(session, domain, repository, target)
+        mirrored = mirror(session, domain, repository, target)
         configure_runner(bao, kubeconfig)
         bot = configure_bot(session, domain)
         request(
@@ -330,17 +331,19 @@ def setup(domain, bao, repository, target, kubeconfig):
             f"https://git.{domain}/api/v1/repos/ops/homelab/collaborators/{bot['login']}",
             json={"permission": "write"},
         )
-        configure_bot_integration(
-            session,
-            domain,
-            kubeconfig,
-            "ops/homelab",
-            bot,
-            name="Renovate",
-            workflow_ref=".forgejo/workflows/renovate.yaml@refs/heads/master",
-            events=("schedule", "workflow_dispatch"),
-            scopes=("write:repository", "write:issue", "read:user", "read:organization"),
-        )
+        # Forgejo disables Actions on mirrors; Renovate then runs as the GitHub app
+        if not mirrored:
+            configure_bot_integration(
+                session,
+                domain,
+                kubeconfig,
+                "ops/homelab",
+                bot,
+                name="Renovate",
+                workflow_ref=".forgejo/workflows/renovate.yaml@refs/heads/master",
+                events=("schedule", "workflow_dispatch"),
+                scopes=("write:repository", "write:issue", "read:user", "read:organization"),
+            )
 
         request(
             session,
