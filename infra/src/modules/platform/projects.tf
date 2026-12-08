@@ -33,6 +33,8 @@ resource "kubernetes_manifest" "apps_project" {
       clusterResourceWhitelist = [{ group = "", kind = "Namespace" }]
       namespaceResourceWhitelist = [
         { group = "", kind = "ConfigMap" },
+        # Selectorless Services that point at a host outside the cluster (apps/immich.yaml)
+        { group = "", kind = "Endpoints" },
         { group = "", kind = "PersistentVolumeClaim" },
         { group = "", kind = "Secret" },
         { group = "", kind = "Service" },
