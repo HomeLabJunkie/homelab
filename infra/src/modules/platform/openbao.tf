@@ -196,9 +196,9 @@ resource "kubernetes_manifest" "openbao_resources" {
                         options = { version = "2" }
                         configuration = {
                           data = [for record, data in {
-                            "forgejo/admin"   = { password = "$${randAlphaNum 32}" }
-                            "kiali/session"   = { signing_key = "$${randAlphaNum 32}" }
-                            "test/e2e"        = { value = "homelab-secret-injection" }
+                            "forgejo/admin" = { password = "$${randAlphaNum 32}" }
+                            "kiali/session" = { signing_key = "$${randAlphaNum 32}" }
+                            "test/e2e"      = { value = "homelab-secret-injection" }
                             "monitoring-system/ntfy" = {
                               password_hash = "$${bcrypt (randAlphaNum 32)}"
                               token         = "tk_$${randAlphaNum 29}"
