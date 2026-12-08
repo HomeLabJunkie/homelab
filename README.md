@@ -36,7 +36,8 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 - [x] Automated bare metal provisioning: PXE boot and Wake-on-LAN, NixOS installed from this repo
 - [x] Automated Kubernetes installation and management
 - [x] Installing and managing applications using GitOps
-- [x] Automated version updates with approval (Renovate PRs)
+- [x] Automated version updates (Renovate PRs): app minor and patch updates merge themselves once CI
+  passes, major updates wait for review
 - [x] Automated certificate management
 - [x] Automatically update DNS records for exposed services
 - [x] Remote access over a VPN (WireGuard on the OPNsense router, or Tailscale), nothing exposed by default
@@ -45,10 +46,10 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 - [x] Secrets management (OpenBao, with external credentials in `pass`)
 - [x] Private container registry
 - [x] Distributed storage
-- [x] Monitoring and alerting
-- [x] Twice-daily health report page
+- [x] Monitoring and alerting (Prometheus, with alerts pushed to my phone through ntfy)
+- [x] Twice-daily health report page, plus a phone push when anything isn't healthy
 - [x] Automated backup and restore
-- [x] CI: secret scanning and static checks on every PR
+- [x] CI: secret scanning and static checks on every PR, required before anything merges
 - [x] Rolling OS upgrades with approval: Renovate updates NixOS, `just deploy` switches nodes one at a time behind health checks, Kured reboots in a maintenance window
 - [x] Infrastructure tests run against production (smoke test after every deploy, full suite on demand)
 - [ ] Staging environment
@@ -110,7 +111,7 @@ Plus the platform's own tools: Argo CD, Forgejo, Grafana, Headlamp, Kiali, Kanid
     <tr>
         <td><img width="32" src="https://forgejo.org/favicon.svg"></td>
         <td><a href="https://forgejo.org">Forgejo</a></td>
-        <td>In-cluster Git server that Argo CD reads from</td>
+        <td>In-cluster mirror of this repo (synced every 3 minutes) that Argo CD reads from</td>
     </tr>
     <tr>
         <td><img width="32" src="https://github.githubassets.com/favicons/favicon.svg"></td>
@@ -220,7 +221,7 @@ Plus the platform's own tools: Argo CD, Forgejo, Grafana, Headlamp, Kiali, Kanid
     <tr>
         <td><img width="32" src="https://github.com/velero-io.png"></td>
         <td><a href="https://velero.io">Velero</a></td>
-        <td>Backup and restore of volumes to R2</td>
+        <td>Backup and restore to R2, volumes included: hourly (kept 48 hours) and daily (kept 14 days)</td>
     </tr>
     <tr>
         <td><img width="32" src="https://zotregistry.dev/v2.0.2/assets/images/logo.svg"></td>
@@ -236,7 +237,7 @@ Plus the platform's own tools: Argo CD, Forgejo, Grafana, Headlamp, Kiali, Kanid
    installs NixOS from this flake, and joins k3s.
 2. **Infrastructure**: OpenTofu + Terragrunt units (`metal`, `cluster`, `dns`, `tunnel`,
    `backup`, `argocd`, `platform`), state in Cloudflare R2.
-3. **Platform**: Argo CD deploys everything else from the in-cluster Forgejo copy of this repo.
+3. **Platform**: Argo CD deploys everything else from the in-cluster Forgejo mirror of this repo.
 4. **Apps**: one file per app in [`apps/`](apps/), rendered with the bjw-s `app-template` chart.
 
 ```sh
@@ -244,8 +245,9 @@ cd infra/production
 just deploy          # provision everything; safe to re-run
 ```
 
-Changes are made on GitHub; `just deploy` pushes them to the in-cluster Forgejo, and Argo CD
-rolls them out.
+Changes are made on GitHub. Forgejo pulls this repo every 3 minutes, so a merged change under
+`apps/` goes live within about 5 minutes, with no deploy.
+`just deploy` is only needed for changes under `infra/` (OpenTofu) and for node OS updates.
 
 ## Exposure
 
@@ -299,7 +301,7 @@ nothing. Secrets are written only by the generators in
 | Credentials | `pass` | `pass` on the controller, plus app credentials made outside the cluster (loaded into OpenBao on deploy) |
 | Backups | Backblaze B2 | Cloudflare R2, bucket-scoped token ([`backup` module](infra/src/modules/backup/)) |
 | Environments | production and staging | production |
-| CI / updates | Forgejo Actions, Renovate in-cluster | GitHub Actions, Renovate GitHub app |
+| CI / updates | Forgejo Actions, Renovate in-cluster | GitHub Actions (required checks), Renovate GitHub app with minor updates automerged; merges reach Forgejo through a pull mirror |
 | Apps | upstream set | upstream set without the blog, plus Trilium and my own apps |
 | VPN | Tailscale or WireGuard Portal in the cluster | Tailscale, plus WireGuard on the OPNsense router (works when the cluster is down) |
 | Exposure | a few apps through the tunnel | LAN-only by default; opt-in per app through a separate `public` Gateway |
