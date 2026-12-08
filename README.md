@@ -63,7 +63,7 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 | fb-search | My Facebook Marketplace search | Internet |
 | [Glance](https://github.com/glanceapp/glance) | Home dashboard | LAN / VPN |
 | [Nogon](https://nogon.eu) (formerly Hister) | Browsing history search | LAN / VPN |
-| [Immich](https://immich.app) | Photo library | LAN / VPN |
+| [Immich](https://immich.app) | Photo library (runs on unraid; the cluster routes `photos` to it) | LAN / VPN |
 | [Linkwarden](https://linkwarden.app) | Bookmarks | LAN / VPN |
 | [Matrix](https://matrix.org) | Chat (Tuwunel and FluffyChat) | LAN / VPN |
 | [OpenCloud](https://opencloud.eu) | Files | LAN / VPN |

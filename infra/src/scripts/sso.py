@@ -309,24 +309,6 @@ def oauth_clients(domain):
             ],
         },
         {
-            "name": "immich",
-            "title": "Immich",
-            "landing": url("photos", "/"),
-            "icon_url": "https://github.com/immich-app.png?size=128",
-            "redirects": [
-                url("photos", path)
-                for path in (
-                    "/auth/login",
-                    "/user-settings",
-                    "/api/oauth/mobile-redirect",
-                )
-            ],
-            "claims": [
-                ("immich_role", "users", "user"),
-                ("immich_role", "admins", "admin"),
-            ],
-        },
-        {
             "name": "kiali",
             "title": "Kiali",
             "landing": url("kiali", "/"),
