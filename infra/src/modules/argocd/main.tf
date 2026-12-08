@@ -64,6 +64,10 @@ resource "helm_release" "release" {
           },
           { apiGroups = ["certificates.k8s.io"], kinds = ["CertificateSigningRequest"] },
           { apiGroups = ["cert-manager.io"], kinds = ["CertificateRequest"] },
+          # Velero copies a Schedule's annotations, including Argo's tracking id, onto
+          # every Backup it creates, so each running backup made the velero app show
+          # Progressing. Backups are runtime records, never declared in Git.
+          { apiGroups = ["velero.io"], kinds = ["Backup"] },
         ])
         "resource.ignoreResourceUpdatesEnabled" = true
         "resource.customizations.ignoreResourceUpdates.all" = yamlencode({
