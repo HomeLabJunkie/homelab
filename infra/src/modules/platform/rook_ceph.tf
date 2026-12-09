@@ -12,7 +12,7 @@ resource "kubernetes_manifest" "rook_ceph" {
       sources = [{
         repoURL        = "ghcr.io/rook"
         chart          = "rook-ceph"
-        targetRevision = "1.21.3"
+        targetRevision = "1.21.4"
         helm = {
           releaseName = "rook-ceph"
           values = yamlencode({
@@ -102,7 +102,7 @@ resource "kubernetes_manifest" "rook_ceph" {
         }, {
         repoURL        = "ghcr.io/rook"
         chart          = "rook-ceph-cluster"
-        targetRevision = "1.21.3"
+        targetRevision = "1.21.4"
         helm = {
           releaseName = "rook-ceph"
           values = yamlencode({
