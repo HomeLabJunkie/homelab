@@ -75,7 +75,7 @@ resource "kubernetes_manifest" "cert_manager_self_signed" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.3.0"
+        targetRevision = "5.4.0"
         helm = {
           releaseName = "cert-manager-self-signed"
           values = yamlencode({
@@ -137,7 +137,7 @@ resource "kubernetes_manifest" "cert_manager_acme" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.3.0"
+        targetRevision = "5.4.0"
         helm = {
           releaseName = "cert-manager-acme"
           values = yamlencode({
