@@ -13,7 +13,7 @@ resource "kubernetes_manifest" "argocd_resources" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.3.0"
+        targetRevision = "5.4.0"
         helm = {
           releaseName = "argocd-resources"
           values = yamlencode({
