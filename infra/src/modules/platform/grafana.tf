@@ -11,7 +11,7 @@ resource "kubernetes_manifest" "grafana" {
       sources = [{
         repoURL        = "ghcr.io/grafana-community/helm-charts"
         chart          = "grafana"
-        targetRevision = "14.8.0"
+        targetRevision = "15.0.0"
         helm = {
           releaseName = "grafana"
           values = yamlencode({
@@ -136,7 +136,7 @@ resource "kubernetes_manifest" "grafana_resources" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.3.0"
+        targetRevision = "5.4.0"
         helm = {
           releaseName = "grafana-resources"
           values = yamlencode({
