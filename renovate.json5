@@ -4,6 +4,9 @@
     "config:recommended"
   ],
   "semanticCommits": "enabled",
+  // config:recommended allows 2 new PRs an hour; one chart release touches many
+  // per-file groups, so raise it to clear a batch in one or two runs.
+  "prHourlyLimit": 7,
   "helm-values": {
     "managerFilePatterns": [
       "/^apps/.*\\.yaml$/"
