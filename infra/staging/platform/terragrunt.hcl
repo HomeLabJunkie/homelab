@@ -1,0 +1,34 @@
+include "root" {
+  path = find_in_parent_folders("root.hcl")
+}
+
+dependencies {
+  paths = ["../argocd"]
+}
+
+dependency "cluster" {
+  config_path = "../cluster"
+}
+
+dependency "backup" {
+  config_path = "../backup"
+}
+
+inputs = {
+  kubeconfig         = dependency.cluster.outputs.kubeconfig_path
+  load_balancer_cidr = jsondecode(file("${get_terragrunt_dir()}/../cluster/config.json")).load_balancer_cidr
+  control_plane_ips  = [for host in jsondecode(file("${get_terragrunt_dir()}/../metal/hosts.json")) : host.ip]
+  domain             = "staging.jeffriffle.com"
+  backup             = dependency.backup.outputs.backup
+  ceph_replica_count = 3
+
+  # One daily backup kept two days: enough to test restores while staying light
+  # on the R2 free tier, which production shares
+  backup_schedules = {
+    daily = { schedule = "30 8 * * *", ttl = "48h0m0s" }
+  }
+
+  # Apps that scrape, notify, pull private images or front personal data, so a
+  # second copy of them must not run
+  excluded_apps = ["fb-search", "immich", "overnights", "vaultwarden", "website"]
+}

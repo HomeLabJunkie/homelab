@@ -1,0 +1,20 @@
+{
+  "staging-1": {
+    "mac_address": "02:53:54:47:00:01",
+    "ip": "192.168.0.121",
+    "disk": "/dev/sda",
+    "ceph_partition": false
+  },
+  "staging-2": {
+    "mac_address": "02:53:54:47:00:02",
+    "ip": "192.168.0.122",
+    "disk": "/dev/sda",
+    "ceph_partition": false
+  },
+  "staging-3": {
+    "mac_address": "02:53:54:47:00:03",
+    "ip": "192.168.0.123",
+    "disk": "/dev/sda",
+    "ceph_partition": false
+  }
+}

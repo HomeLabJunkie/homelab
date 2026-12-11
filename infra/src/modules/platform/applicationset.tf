@@ -13,7 +13,10 @@ resource "kubernetes_manifest" "apps" {
         git = {
           repoURL  = var.repository.url
           revision = var.repository.revision
-          files    = [{ path = "apps/*.yaml" }]
+          files = concat(
+            [{ path = "apps/*.yaml" }],
+            [for app in var.excluded_apps : { path = "apps/${app}.yaml", exclude = true }],
+          )
         }
       }]
       template = {
