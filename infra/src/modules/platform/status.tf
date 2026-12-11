@@ -1,11 +1,32 @@
 # Homelab status page: a health report twice a day (6:00 and 18:00 Central).
-# The report CronJob reads the cluster (Kubernetes API, Argo CD, Rook Ceph, Velero,
+# The report CronJob reads the cluster (Kubernetes API, Argo CD, Rook Ceph, Velero and R2 usage,
 # Prometheus, Alertmanager), unraid and pi5 (restricted SSH key, see status/hosts)
 # and a set of HTTP probes, then writes a static page into the ConfigMap
 # status-page, which nginx serves on the LAN gateway. Run it now with:
 #   kubectl -n status create job --from=cronjob/status-report status-manual
+
+# Created here rather than by Argo CD so the R2 key below can go in before the app
+resource "kubernetes_namespace_v1" "status" {
+  metadata {
+    name = "status"
+  }
+}
+
+# Read-only key for the backup bucket (from the backup stack), like Velero's own
+# credentials kept out of OpenBao; the report sums the bucket for its R2 figure.
+resource "kubernetes_secret_v1" "status_r2" {
+  metadata {
+    name      = "status-r2"
+    namespace = kubernetes_namespace_v1.status.metadata[0].name
+  }
+  data = {
+    access_key_id     = var.backup.credentials.usage.access_key_id
+    secret_access_key = var.backup.credentials.usage.secret_access_key
+  }
+}
+
 resource "kubernetes_manifest" "status" {
-  depends_on = [kubernetes_manifest.openbao_resources]
+  depends_on = [kubernetes_manifest.openbao_resources, kubernetes_secret_v1.status_r2]
   manifest = {
     apiVersion = "argoproj.io/v1alpha1"
     kind       = "Application"
@@ -70,9 +91,12 @@ locals {
             env = {
               HOME                    = "/tmp"
               PYTHONDONTWRITEBYTECODE = "1"
-              # A run that is not all healthy also pushes a summary to the phone
+              # Every run pushes a summary to the phone (low priority when all healthy)
               NTFY_URL   = "http://ntfy.monitoring-system/alerts"
               STATUS_URL = "https://status.${var.domain}"
+              # Backup bucket whose size the Backups section reports
+              R2_ENDPOINT = var.backup.location.endpoint
+              R2_BUCKET   = var.backup.location.bucket
             }
             securityContext = local.status_security_context
             resources = {
@@ -193,6 +217,12 @@ locals {
         identifier     = "ntfy"
         defaultMode    = 256 # 0400
         advancedMounts = { report = { main = [{ path = "/etc/status/ntfy", readOnly = true }] } }
+      }
+      r2 = {
+        type           = "secret"
+        name           = "status-r2"
+        defaultMode    = 256 # 0400
+        advancedMounts = { report = { main = [{ path = "/etc/status/r2", readOnly = true }] } }
       }
       # Written by the report; optional so nginx starts before the first run
       page = {

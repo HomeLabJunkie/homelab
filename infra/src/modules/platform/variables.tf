@@ -56,6 +56,10 @@ variable "backup" {
     credentials = object({
       repository_credentials = string
       repository_password    = string
+      usage = object({
+        access_key_id     = string
+        secret_access_key = string
+      })
     })
   })
 }

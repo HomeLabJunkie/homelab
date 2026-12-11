@@ -78,7 +78,41 @@ resource "kubernetes_manifest" "velero" {
                 template = merge(local.velero_backup_template, { ttl = "336h0m0s" })
               }
             }
-            metrics = { serviceMonitor = { enabled = true } }
+            metrics = {
+              serviceMonitor = { enabled = true }
+              # Alertmanager sends these to ntfy like every other alert. Only the
+              # scheduled backups count: e2e tests make manual ones (no schedule label).
+              prometheusRule = {
+                enabled = true
+                spec = [
+                  {
+                    alert = "VeleroBackupFailed"
+                    # 1 = the schedule's latest backup succeeded; resolves on the next success
+                    expr   = "velero_backup_last_status{schedule=~\"velero-.+\"} != 1"
+                    for    = "5m"
+                    labels = { severity = "warning" }
+                    annotations = {
+                      summary     = "Velero backup failed"
+                      description = "The latest {{ $labels.schedule }} backup failed or partly failed. Check: velero backup describe --details on the newest backup of that schedule."
+                    }
+                  },
+                  {
+                    alert = "VeleroBackupOverdue"
+                    # Hourly schedule: 3 missed runs; daily: a day and two hours
+                    expr = join(" or ", [
+                      "time() - velero_backup_last_successful_timestamp{schedule=\"velero-cluster\"} > 3 * 3600",
+                      "time() - velero_backup_last_successful_timestamp{schedule=\"velero-daily\"} > 26 * 3600",
+                    ])
+                    for    = "15m"
+                    labels = { severity = "critical" }
+                    annotations = {
+                      summary     = "No recent Velero backup"
+                      description = "{{ $labels.schedule }} has not completed a backup in {{ $value | humanizeDuration }}."
+                    }
+                  },
+                ]
+              }
+            }
           })
         }
       }]

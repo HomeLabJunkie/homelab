@@ -2,7 +2,7 @@
 """Daily homelab health report.
 
 Collects the state of the ProDesk cluster (Kubernetes API, Argo CD, Rook Ceph,
-Velero, Prometheus, Alertmanager), unraid and pi5 (read-only report scripts over
+Velero and its R2 bucket, Prometheus, Alertmanager), unraid and pi5 (read-only report scripts over
 a restricted SSH key) and a set of HTTP probes, then writes a static HTML page
 plus JSON into the ConfigMap that the status nginx serves on the LAN gateway.
 
@@ -11,6 +11,8 @@ an "unknown" section on the page instead of breaking the run.
 """
 
 import datetime as dt
+import hashlib
+import hmac
 import html
 import http.client
 import json
@@ -26,6 +28,7 @@ import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 import zoneinfo
 
 TZ = zoneinfo.ZoneInfo("America/Chicago")
@@ -46,7 +49,14 @@ LAN_GATEWAY = os.environ.get("LAN_GATEWAY", "gateway")
 NTFY_URL = os.environ.get("NTFY_URL", "")
 NTFY_TOKEN_FILE = os.environ.get("NTFY_TOKEN_FILE", "/etc/status/ntfy/token")
 STATUS_URL = os.environ.get("STATUS_URL", "")
+R2_ENDPOINT = os.environ.get("R2_ENDPOINT", "")
+R2_BUCKET = os.environ.get("R2_BUCKET", "")
+R2_KEY_DIR = os.environ.get("R2_KEY_DIR", "/etc/status/r2")
+# Cloudflare's free tier covers 10 GB-month of R2 storage (decimal GB)
+R2_FREE_BYTES = 10 * 1000**3
 HISTORY_DAYS = 30
+# One line about R2 usage for the ntfy push, set by collect_backups
+R2_LINE = ""
 
 OK, WARN, CRIT, UNKNOWN = "ok", "warn", "crit", "unknown"
 RANK = {OK: 0, UNKNOWN: 1, WARN: 2, CRIT: 3}
@@ -532,6 +542,123 @@ def collect_storage(kube, sec):
         sec.tables.append(("PVCs needing attention", ["PVC", "State"], pvc_rows))
 
 
+def s3_query(params):
+    """Canonical S3 query string: sorted, RFC 3986 encoded."""
+    return "&".join(
+        f"{urllib.parse.quote(k, safe='-_.~')}={urllib.parse.quote(v, safe='-_.~')}"
+        for k, v in sorted(params.items())
+    )
+
+
+def sigv4_get_headers(host, path, query, key_id, secret, region, now):
+    """Headers for an unsigned-body S3 GET, signed with AWS Signature Version 4."""
+    empty_hash = hashlib.sha256(b"").hexdigest()
+    amz_date, day = now.strftime("%Y%m%dT%H%M%SZ"), now.strftime("%Y%m%d")
+    signed_headers = "host;x-amz-content-sha256;x-amz-date"
+    canonical = "\n".join(
+        [
+            "GET",
+            path,
+            query,
+            f"host:{host}\nx-amz-content-sha256:{empty_hash}\nx-amz-date:{amz_date}\n",
+            signed_headers,
+            empty_hash,
+        ]
+    )
+    scope = f"{day}/{region}/s3/aws4_request"
+    to_sign = "\n".join(
+        [
+            "AWS4-HMAC-SHA256",
+            amz_date,
+            scope,
+            hashlib.sha256(canonical.encode()).hexdigest(),
+        ]
+    )
+    key = ("AWS4" + secret).encode()
+    for part in (day, region, "s3", "aws4_request"):
+        key = hmac.new(key, part.encode(), hashlib.sha256).digest()
+    signature = hmac.new(key, to_sign.encode(), hashlib.sha256).hexdigest()
+    return {
+        "x-amz-date": amz_date,
+        "x-amz-content-sha256": empty_hash,
+        "Authorization": f"AWS4-HMAC-SHA256 Credential={key_id}/{scope}, "
+        f"SignedHeaders={signed_headers}, Signature={signature}",
+    }
+
+
+def r2_bucket_size():
+    """Sum the backup bucket's objects with a read-only R2 key: (bytes, objects).
+
+    R2 speaks the S3 API; the standard library has no S3 client, so each
+    ListObjectsV2 page is signed here with AWS Signature Version 4.
+    """
+    with open(f"{R2_KEY_DIR}/access_key_id") as f:
+        key_id = f.read().strip()
+    with open(f"{R2_KEY_DIR}/secret_access_key") as f:
+        secret = f.read().strip()
+    host = urllib.parse.urlsplit(R2_ENDPOINT).netloc
+    path = "/" + urllib.parse.quote(R2_BUCKET, safe="-_.~")
+    total = count = 0
+    token = None
+    while True:
+        params = {"list-type": "2", "max-keys": "1000"}
+        if token:
+            params["continuation-token"] = token
+        query = s3_query(params)
+        headers = sigv4_get_headers(
+            host, path, query, key_id, secret, "auto", dt.datetime.now(dt.timezone.utc)
+        )
+        req = urllib.request.Request(f"{R2_ENDPOINT}{path}?{query}", headers=headers)
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            root = ET.fromstring(resp.read())
+        ns = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
+        for size in root.iterfind("s3:Contents/s3:Size", ns):
+            total += int(size.text)
+            count += 1
+        if root.findtext("s3:IsTruncated", "false", ns) != "true":
+            return total, count
+        token = root.findtext("s3:NextContinuationToken", None, ns)
+
+
+def collect_r2(sec):
+    """Add the backup bucket's size to the Backups section."""
+    global R2_LINE
+    if not (R2_ENDPOINT and R2_BUCKET and os.path.isdir(R2_KEY_DIR)):
+        return
+    try:
+        used, objects = r2_bucket_size()
+    except Exception as exc:
+        sec.flag(WARN, f"R2 usage unavailable: {type(exc).__name__}: {str(exc)[:120]}")
+        R2_LINE = "R2 backups: usage unavailable"
+        return
+    pct = used / R2_FREE_BYTES * 100
+    figure = f"{used / 1000**3:.2f} GB of 10 GB free tier ({pct:.0f}%)"
+    R2_LINE = f"R2 backups: {figure}"
+    sec.facts.append(("R2 used", f"{used / 1000**3:.2f} GB"))
+    sec.facts.append(("R2 free tier", f"{pct:.0f}%"))
+    if pct >= 95:
+        sec.flag(CRIT, f"R2 backup bucket at {figure}")
+    elif pct >= 80:
+        sec.flag(WARN, f"R2 backup bucket at {figure}")
+    sec.tables.append(
+        (
+            "R2 backup bucket",
+            ["Bucket", "Used", "Objects", "Free tier used"],
+            [
+                [
+                    cell(R2_BUCKET),
+                    cell(f"{used / 1000**3:.2f} GB"),
+                    cell(objects),
+                    cell(
+                        f"{pct:.0f}%",
+                        CRIT if pct >= 95 else WARN if pct >= 80 else OK,
+                    ),
+                ]
+            ],
+        )
+    )
+
+
 def collect_backups(kube, sec):
     rows = []
     for loc in kube.items("velero.io/v1", "backupstoragelocations", "velero"):
@@ -596,6 +723,7 @@ def collect_backups(kube, sec):
             rows,
         )
     )
+    collect_r2(sec)
 
 
 def collect_certs(kube, sec):
@@ -1190,8 +1318,9 @@ def render(sections, overall, history, duration):
 
 
 def notify(sections, overall):
-    """Push a short summary to ntfy when the report is not all healthy; quiet otherwise."""
-    if overall == OK or not NTFY_URL or not os.path.exists(NTFY_TOKEN_FILE):
+    """Push a short summary to ntfy after every run: findings when something is
+    wrong, a quiet low-priority line when all is healthy; both carry R2 usage."""
+    if not NTFY_URL or not os.path.exists(NTFY_TOKEN_FILE):
         return
     with open(NTFY_TOKEN_FILE) as f:
         token = f.read().strip()
@@ -1201,14 +1330,21 @@ def notify(sections, overall):
         for st, text in s.notes
         if st in (WARN, CRIT, UNKNOWN)
     ]
-    body = "\n".join(findings[:8]) or "See the status page"
-    if len(findings) > 8:
-        body += f"\n…and {len(findings) - 8} more"
+    if overall == OK:
+        body = "All checks healthy"
+    else:
+        body = "\n".join(findings[:8]) or "See the status page"
+        if len(findings) > 8:
+            body += f"\n…and {len(findings) - 8} more"
+    if R2_LINE:
+        body += f"\n{R2_LINE}"
     headers = {
         "Authorization": f"Bearer {token}",
         "Title": f"Homelab status: {LABEL[overall]}",
-        "Priority": "high" if overall == CRIT else "default",
-        "Tags": "rotating_light" if overall == CRIT else "warning",
+        "Priority": {OK: "low", CRIT: "high"}.get(overall, "default"),
+        "Tags": {OK: "white_check_mark", CRIT: "rotating_light"}.get(
+            overall, "warning"
+        ),
     }
     if STATUS_URL:
         headers["Click"] = STATUS_URL
