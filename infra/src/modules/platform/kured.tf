@@ -30,8 +30,10 @@ resource "kubernetes_manifest" "kured" {
               rebootCommand = "/run/current-system/sw/bin/systemctl reboot"
               timeZone      = "America/Chicago"
               startTime     = "03:00"
-              endTime       = "04:00"
-              drainTimeout  = "10m"
+              # Two hours: one node at a time takes ~15 min each, so six need ~90 min.
+              # Starts after the 2:30 AM daily Velero backup.
+              endTime      = "05:00"
+              drainTimeout = "10m"
             }
             resources = {
               requests = { cpu = "10m", memory = "32Mi" }
