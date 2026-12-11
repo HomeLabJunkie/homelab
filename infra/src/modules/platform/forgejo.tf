@@ -11,7 +11,7 @@ resource "kubernetes_manifest" "forgejo" {
       sources = [{
         repoURL        = "code.forgejo.org/forgejo-helm"
         chart          = "forgejo"
-        targetRevision = "17.3.3"
+        targetRevision = "17.3.4"
         helm = {
           releaseName = "forgejo"
           values = yamlencode({
