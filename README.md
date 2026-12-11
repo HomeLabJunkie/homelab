@@ -52,7 +52,7 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 - [x] CI: secret scanning and static checks on every PR, required before anything merges
 - [x] Rolling OS upgrades with approval: Renovate updates NixOS, `just deploy` switches nodes one at a time behind health checks, Kured reboots in a maintenance window
 - [x] Infrastructure tests run against production (smoke test after every deploy, full suite on demand)
-- [ ] Staging environment
+- [x] Staging environment: three VMs built from the same code ([`infra/staging`](infra/staging/)), for trying changes before production
 
 ### Apps
 
@@ -300,7 +300,7 @@ nothing. Secrets are written only by the generators in
 | Controller | a laptop | NixOS VM on my NAS ([`controller/`](controller/)) |
 | Credentials | `pass` | `pass` on the controller, plus app credentials made outside the cluster (loaded into OpenBao on deploy) |
 | Backups | Backblaze B2 | Cloudflare R2, bucket-scoped token ([`backup` module](infra/src/modules/backup/)) |
-| Environments | production and staging | production |
+| Environments | production and staging | production, plus staging on three VMs (personal apps left out, short backup retention) |
 | CI / updates | Forgejo Actions, Renovate in-cluster | GitHub Actions (required checks), Renovate GitHub app with minor updates automerged; merges reach Forgejo through a pull mirror |
 | Apps | upstream set | upstream set without the blog, plus Trilium and my own apps |
 | VPN | Tailscale or WireGuard Portal in the cluster | Tailscale, plus WireGuard on the OPNsense router (works when the cluster is down) |
