@@ -14,6 +14,11 @@ output "backup" {
         aws_access_key_id = ${cloudflare_account_token.backup.id}
         aws_secret_access_key = ${sha256(cloudflare_account_token.backup.value)}
       EOF
+      # Read-only, for the status report's R2 usage figure
+      usage = {
+        access_key_id     = cloudflare_account_token.backup_usage.id
+        secret_access_key = sha256(cloudflare_account_token.backup_usage.value)
+      }
     }
   }
 }
