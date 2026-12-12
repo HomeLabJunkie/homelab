@@ -70,6 +70,7 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 | [OpenCloud](https://opencloud.eu) | Files | LAN / VPN |
 | Overnights | My custody calendar | LAN / VPN |
 | [PairDrop](https://pairdrop.net) | Local file sharing | LAN / VPN |
+| [Paperless-ngx](https://docs.paperless-ngx.com) | Scanned documents with OCR and full-text search | LAN / VPN |
 | [OpenSpeedTest](https://openspeedtest.com) | Network speed test | LAN / VPN |
 | [Trilium](https://github.com/TriliumNext/Trilium) | Notes | LAN / VPN |
 | [Vaultwarden](https://github.com/dani-garcia/vaultwarden) | Passwords | LAN / VPN |
@@ -77,6 +78,7 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 | Website | My personal website | Internet |
 | [Kromgo](https://github.com/home-operations/kromgo) | The status badges above | Internet (badges only) |
 | Status page | Health report twice a day: cluster, unraid, pi5 and every endpoint | LAN / VPN |
+| [Gatus](https://gatus.io) | Uptime checks every 2 minutes (cluster, unraid, network), alerts through ntfy | LAN / VPN |
 
 Plus the platform's own tools: Argo CD, Forgejo, Grafana, Headlamp, Kiali, Kanidm, ntfy, OpenBao and Zot.
 
