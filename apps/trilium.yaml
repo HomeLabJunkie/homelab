@@ -5,7 +5,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/triliumnext/trilium
-          tag: v0.108.0
+          tag: v0.108.1
         env:
           TZ: America/Chicago
           TRILIUM_DATA_DIR: /home/node/trilium-data
