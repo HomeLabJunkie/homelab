@@ -72,6 +72,10 @@ controllers:
         # Only a task queue: nothing worth keeping across restarts
         args: ["--save", "", "--appendonly", "no"]
         securityContext:
+          # The image's valkey user; as root its entrypoint tries to chown /data
+          runAsNonRoot: true
+          runAsUser: 999
+          runAsGroup: 999
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
           capabilities:
