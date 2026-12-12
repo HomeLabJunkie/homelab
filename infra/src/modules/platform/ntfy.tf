@@ -22,7 +22,7 @@ resource "kubernetes_manifest" "ntfy" {
                 strategy = "Recreate"
                 containers = {
                   main = {
-                    image = { repository = "docker.io/binwiederhier/ntfy", tag = "v2.30.0" }
+                    image = { repository = "docker.io/binwiederhier/ntfy", tag = "v2.38.4" }
                     args  = ["serve"]
                     env = {
                       NTFY_BASE_URL            = "https://ntfy.${var.domain}"
