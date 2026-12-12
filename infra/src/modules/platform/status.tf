@@ -111,7 +111,7 @@ locals {
         pod      = { automountServiceAccountToken = false }
         containers = {
           main = {
-            image = { repository = "ghcr.io/nginx/nginx-unprivileged", tag = "1.31.10-alpine" }
+            image = { repository = "ghcr.io/nginx/nginx-unprivileged", tag = "1.31.11-alpine" }
             probes = {
               liveness  = { enabled = true, custom = true, spec = { tcpSocket = { port = 8080 }, periodSeconds = 30 } }
               readiness = { enabled = true, custom = true, spec = { tcpSocket = { port = 8080 }, periodSeconds = 30 } }
