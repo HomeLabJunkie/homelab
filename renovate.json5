@@ -36,6 +36,20 @@
       "datasourceTemplate": "docker",
       "packageNameTemplate": "{{registry}}/{{depName}}",
       "versioningTemplate": "helm"
+    },
+    {
+      // Container images set in Helm values inside .tf files, one line
+      // (image = { repository = "...", tag = "..." }) or two. The Nixery runner image
+      // has no versions and a comment before its tag, so it doesn't match.
+      // Like every infra/*.tf update these stay manual: merge, then just deploy.
+      "customType": "regex",
+      "managerFilePatterns": [
+        "infra/src/modules/**/*.tf"
+      ],
+      "matchStrings": [
+        "repository\\s*=\\s*\"(?<depName>[^\"]+)\"\\s*,?\\s*tag\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "docker"
     }
   ],
   "nix": {
