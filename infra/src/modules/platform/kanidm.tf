@@ -40,7 +40,7 @@ EOT
                   main = {
                     image = {
                       repository = "docker.io/kanidm/server"
-                      tag        = "1.11.2"
+                      tag        = "1.12.3"
                     }
                     probes = {
                       readiness = {
