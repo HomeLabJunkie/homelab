@@ -35,7 +35,7 @@
           go
           golangci-lint
           jq
-          kanidm_1_11
+          kanidm_1_12 # match the server version in infra/src/modules/platform/kanidm.tf
           kubectl
           kubelogin-oidc
           kubernetes-helm
