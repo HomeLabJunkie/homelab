@@ -39,10 +39,12 @@ locals {
     } if !contains(var.excluded_apps, app)],
     # Sites on unraid behind its own reverse proxy (LAN requests skip its login)
     [for host in ["auth", "grafana", "ha", "ninja", "npm", "phpmyadmin", "rackpeek", "unraid"] : {
-      name       = host
-      group      = "unraid"
-      url        = "https://${host}.homelabjunkie.com/"
-      conditions = local.gatus_http_conditions
+      name  = host
+      group = "unraid"
+      url   = "https://${host}.homelabjunkie.com/"
+      # Home Assistant's proxy host asks the cluster to sign in: a 401 still shows
+      # the proxy and its login layer answering
+      conditions = host == "ha" ? ["[STATUS] == any(200, 302, 401)", local.gatus_http_conditions[1]] : local.gatus_http_conditions
       alerts     = local.gatus_alerts
     }],
     [
