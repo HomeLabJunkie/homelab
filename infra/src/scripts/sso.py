@@ -290,6 +290,13 @@ def oauth_clients(domain):
             "redirects": [url("trilium", "/callback")],
         },
         {
+            "name": "paperless",
+            "title": "Paperless",
+            "landing": url("paperless", "/"),
+            "icon_url": "https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/v3.6.0/src-ui/src/apple-touch-icon.png",
+            "redirects": [url("paperless", "/accounts/oidc/kanidm/login/callback/")],
+        },
+        {
             "name": "overnights",
             "title": "Overnights",
             "landing": url("custody", "/"),

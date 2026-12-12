@@ -79,6 +79,9 @@ configMaps:
                           - title: Passwords
                             url: https://vaultwarden.{{ .Values.global.domain }}
                             icon: di:vaultwarden.svg
+                          - title: Paperless
+                            url: https://paperless.{{ .Values.global.domain }}
+                            icon: di:paperless-ngx.png
                           - title: Linkwarden
                             url: https://linkwarden.{{ .Values.global.domain }}
                             icon: di:linkwarden.png
@@ -116,6 +119,9 @@ configMaps:
                           - title: Status
                             url: https://status.{{ .Values.global.domain }}
                             icon: mdi:heart-pulse
+                          - title: Uptime
+                            url: https://uptime.{{ .Values.global.domain }}
+                            icon: di:gatus.png
                           - title: SSO
                             url: https://auth.{{ .Values.global.domain }}
                             icon: di:kanidm.svg

@@ -219,6 +219,8 @@ resource "kubernetes_manifest" "openbao_resources" {
                             "overnights/database" = { password = "$${randAlphaNum 32}" }
                             "overnights/app"      = { session_secret = "$${randAlphaNum 48}" }
                             "fb-search/session"   = { session_secret = "$${randAlphaNum 48}" }
+                            "paperless/database"  = { password = "$${randAlphaNum 32}" }
+                            "paperless/app"       = { secret_key = "$${randAlphaNum 64}" }
                             } : {
                             name        = record
                             create_only = true

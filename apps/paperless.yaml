@@ -1,0 +1,198 @@
+# Paperless-ngx: scanned documents with OCR and full-text search.
+# Sign-in is Kanidm SSO only: the first login creates the account, and Kanidm's
+# admins group makes it a Paperless superuser (applied on each login after the first).
+controllers:
+  main:
+    strategy: Recreate # one pod owns the data and media volumes
+    containers:
+      main:
+        image:
+          repository: ghcr.io/paperless-ngx/paperless-ngx
+          tag: 3.6.0
+        env:
+          PAPERLESS_URL: 'https://paperless.{{ .Values.global.domain }}'
+          PAPERLESS_TIME_ZONE: America/Chicago
+          PAPERLESS_OCR_LANGUAGE: eng
+          PAPERLESS_REDIS: redis://paperless-redis:6379
+          PAPERLESS_DBENGINE: postgresql
+          PAPERLESS_DBHOST: paperless-database
+          PAPERLESS_DBNAME: paperless
+          PAPERLESS_DBUSER: paperless
+          # Small nodes: one OCR worker with two threads, one web worker
+          PAPERLESS_TASK_WORKERS: '1'
+          PAPERLESS_THREADS_PER_WORKER: '2'
+          PAPERLESS_WEBSERVER_WORKERS: '1'
+          # Kanidm SSO (client "paperless" in infra/src/scripts/sso.py)
+          PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
+          PAPERLESS_DISABLE_REGULAR_LOGIN: 'true'
+          PAPERLESS_REDIRECT_LOGIN_TO_SSO: 'true'
+          PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: 'true'
+          PAPERLESS_SOCIAL_AUTO_SIGNUP: 'true'
+          PAPERLESS_SOCIAL_ACCOUNT_SYNC_SUPERUSER_GROUP: 'admins@{{ .Values.global.domain }}'
+        envFrom:
+          - secretRef:
+              name: paperless-app
+        probes:
+          liveness: &probes
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /
+                port: 8000
+              periodSeconds: 30
+              timeoutSeconds: 10
+              failureThreshold: 5
+          readiness: *probes
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /
+                port: 8000
+              # Database migrations run before the web server starts
+              periodSeconds: 10
+              failureThreshold: 60
+        securityContext:
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 100m
+            memory: 768Mi
+          limits:
+            memory: 3Gi
+  redis:
+    strategy: Recreate
+    containers:
+      main:
+        image:
+          repository: docker.io/valkey/valkey
+          tag: 9.2.2-alpine
+        # Only a task queue: nothing worth keeping across restarts
+        args: ["--save", "", "--appendonly", "no"]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 256Mi
+  database:
+    strategy: Recreate
+    containers:
+      main:
+        image:
+          repository: docker.io/library/postgres
+          tag: 18-alpine
+        env:
+          POSTGRES_USER: paperless
+          POSTGRES_DB: paperless
+        envFrom:
+          - secretRef:
+              name: paperless-database
+        resources:
+          requests:
+            cpu: 25m
+            memory: 128Mi
+          limits:
+            memory: 1Gi
+defaultPodOptions:
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
+service:
+  main:
+    controller: main
+    ports:
+      http:
+        port: 8000
+        protocol: HTTP
+  redis:
+    controller: redis
+    ports:
+      redis:
+        port: 6379
+  database:
+    controller: database
+    ports:
+      postgres:
+        port: 5432
+route:
+  main:
+    enabled: true
+    kind: HTTPRoute
+    parentRefs:
+      - name: gateway
+        namespace: istio-system
+        sectionName: https
+    hostnames:
+      - 'paperless.{{ .Values.global.domain }}'
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        backendRefs:
+          - identifier: main
+            port: 8000
+persistence:
+  data:
+    suffix: data
+    # Search index, classifier model and logs
+    accessMode: ReadWriteOnce
+    size: 5Gi
+    advancedMounts:
+      main:
+        main:
+          - path: /usr/src/paperless/data
+  media:
+    suffix: media
+    # The documents themselves (originals and archived PDFs)
+    accessMode: ReadWriteOnce
+    size: 20Gi
+    advancedMounts:
+      main:
+        main:
+          - path: /usr/src/paperless/media
+  consume:
+    type: emptyDir
+    advancedMounts:
+      main:
+        main:
+          - path: /usr/src/paperless/consume
+  redis-tmp:
+    type: emptyDir
+    advancedMounts:
+      redis:
+        main:
+          - path: /data
+  database:
+    suffix: database
+    accessMode: ReadWriteOnce
+    size: 5Gi
+    advancedMounts:
+      database:
+        main:
+          - path: /var/lib/postgresql
+secrets:
+  app:
+    forceRename: paperless-app
+    stringData:
+      PAPERLESS_SECRET_KEY: bao:secret/data/paperless/app#secret_key
+      PAPERLESS_DBPASS: bao:secret/data/paperless/database#password
+      PAPERLESS_SOCIALACCOUNT_PROVIDERS: >-
+        {"openid_connect": {"SCOPE": ["openid", "profile", "email", "groups"],
+        "APPS": [{"provider_id": "kanidm", "name": "Kanidm", "client_id": "paperless",
+        "secret": "${bao:secret/data/paperless/sso#client_secret}",
+        "settings": {"server_url": "https://auth.{{ .Values.global.domain }}/oauth2/openid/paperless",
+        "oauth_pkce_enabled": true}}]}}
+  database:
+    forceRename: paperless-database
+    stringData:
+      POSTGRES_PASSWORD: bao:secret/data/paperless/database#password
