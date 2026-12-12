@@ -40,6 +40,10 @@ controllers:
               httpGet:
                 path: /
                 port: 8000
+                # Paperless only answers its own hostname (ALLOWED_HOSTS from PAPERLESS_URL)
+                httpHeaders:
+                  - name: Host
+                    value: 'paperless.{{ .Values.global.domain }}'
               periodSeconds: 30
               timeoutSeconds: 10
               failureThreshold: 5
@@ -51,6 +55,10 @@ controllers:
               httpGet:
                 path: /
                 port: 8000
+                # Paperless only answers its own hostname (ALLOWED_HOSTS from PAPERLESS_URL)
+                httpHeaders:
+                  - name: Host
+                    value: 'paperless.{{ .Values.global.domain }}'
               # Database migrations run before the web server starts
               periodSeconds: 10
               failureThreshold: 60
