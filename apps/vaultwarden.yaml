@@ -1,5 +1,6 @@
 controllers:
   main:
+    forceRename: vaultwarden # keep the name it had as the only controller
     strategy: Recreate # SQLite on a ReadWriteOnce volume
     containers:
       main:
@@ -47,6 +48,51 @@ controllers:
             memory: 64Mi
           limits:
             memory: 512Mi
+  # Nightly one-way copy of the Bitwarden cloud vault into my Vaultwarden account: empties
+  # the account, then imports a fresh export (see mirror.sh below). Run it now with:
+  #   kubectl -n vaultwarden create job --from=cronjob/vaultwarden-mirror mirror-manual
+  mirror:
+    type: cronjob
+    cronjob:
+      schedule: '0 3 * * *'
+      timeZone: America/Chicago
+      concurrencyPolicy: Forbid
+      startingDeadlineSeconds: 3600
+      backoffLimit: 0 # a retry would sign in again and could trip the login rate limit
+      activeDeadlineSeconds: 3600
+      ttlSecondsAfterFinished: 86400
+      successfulJobsHistory: 1
+      failedJobsHistory: 2
+    containers:
+      main:
+        image:
+          repository: docker.io/library/node
+          tag: 26.15.0-alpine3.25
+        command: [sh, /scripts/mirror.sh]
+        env:
+          TZ: America/Chicago
+          WORK: /work
+          BW_CLI_VERSION: 2026.11.2
+          SOURCE_URL: https://vault.bitwarden.com
+          # The Bitwarden CLI refuses plain HTTP, so go through the gateway, not the Service
+          TARGET_URL: 'https://vaultwarden.{{ .Values.global.domain }}'
+          # Never empty the target for an export this small (a broken or wrong source account)
+          MIN_ITEMS: '10'
+        envFrom:
+          - secretRef:
+              name: vaultwarden-mirror
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 1Gi # includes the memory-backed /work volume
 defaultPodOptions:
   securityContext:
     runAsNonRoot: true
@@ -86,12 +132,109 @@ persistence:
     suffix: data
     accessMode: ReadWriteOnce
     size: 5Gi
-    globalMounts:
-      - path: /data
+    advancedMounts:
+      main:
+        main:
+          - path: /data
   tmp:
     type: emptyDir
     globalMounts:
       - path: /tmp
+  mirror-work:
+    type: emptyDir
+    medium: Memory # the decrypted export never touches a disk
+    sizeLimit: 512Mi
+    advancedMounts:
+      mirror:
+        main:
+          - path: /work
+  mirror-script:
+    type: configMap
+    identifier: mirror
+    advancedMounts:
+      mirror:
+        main:
+          - path: /scripts
+            readOnly: true
+configMaps:
+  mirror:
+    includeChecksumInControllers: [mirror] # changing the script doesn't restart Vaultwarden
+    data:
+      mirror.sh: |
+        #!/bin/sh
+        # One-way copy of a Bitwarden vault into a Vaultwarden account. Import only adds items, so the
+        # target is emptied first: anything that exists only in the target is deleted on every run.
+        # Attachments are not copied (exports don't include them). The decrypted export lives only on
+        # a memory-backed volume and disappears with the pod.
+        set -eu
+        umask 077
+        trap 'rm -f "$WORK/vault.json"' EXIT
+
+        : "${WORK:?}" "${BW_CLI_VERSION:?}" "${SOURCE_URL:?}" "${TARGET_URL:?}"
+        : "${SOURCE_CLIENT_ID:?}" "${SOURCE_CLIENT_SECRET:?}" "${SOURCE_PASSWORD:?}"
+        : "${TARGET_CLIENT_ID:?}" "${TARGET_CLIENT_SECRET:?}" "${TARGET_PASSWORD:?}"
+        MIN_ITEMS="${MIN_ITEMS:-1}"
+        DRY_RUN="${DRY_RUN:-false}"
+
+        log() { echo "$(date '+%H:%M:%S') $*"; }
+        fail() { log "ERROR: $*"; exit 1; }
+
+        export HOME="$WORK" NODE_NO_WARNINGS=1 BITWARDENCLI_CONNECTOR_NO_UPDATE_CHECK=1
+        log "installing Bitwarden CLI $BW_CLI_VERSION"
+        npm install --prefix "$WORK/cli" --no-audit --no-fund --no-update-notifier --loglevel=error \
+          "@bitwarden/cli@$BW_CLI_VERSION" >/dev/null
+        BW="$WORK/cli/node_modules/.bin/bw"
+
+        # Prints one field per line from a JSON array (or from .items of an export) on stdin
+        ids() { node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const o of JSON.parse(s))if(o.id)console.log(o.id)})'; }
+        count_export() { node -e 'console.log(require(process.argv[1]).items.length)' "$1"; }
+
+        # Signs in with the account's personal API key (no 2FA prompt), then unlocks; prints the session
+        session() { # <appdata dir> <server> <client id> <client secret> <password variable name>
+          export BITWARDENCLI_APPDATA_DIR="$1"
+          "$BW" config server "$2" >/dev/null
+          BW_CLIENTID="$3" BW_CLIENTSECRET="$4" "$BW" login --apikey >/dev/null
+          "$BW" unlock --passwordenv "$5" --raw
+        }
+
+        log "exporting source vault ($SOURCE_URL)"
+        S=$(session "$WORK/source" "$SOURCE_URL" "$SOURCE_CLIENT_ID" "$SOURCE_CLIENT_SECRET" SOURCE_PASSWORD)
+        export BITWARDENCLI_APPDATA_DIR="$WORK/source"
+        "$BW" export --session "$S" --format json --output "$WORK/vault.json" >/dev/null
+        "$BW" logout >/dev/null
+        unset S
+        n=$(count_export "$WORK/vault.json")
+        log "source has $n items"
+        [ "$n" -ge "$MIN_ITEMS" ] || fail "source export has $n items (minimum $MIN_ITEMS); target left untouched"
+
+        log "signing in to target ($TARGET_URL)"
+        T=$(session "$WORK/target" "$TARGET_URL" "$TARGET_CLIENT_ID" "$TARGET_CLIENT_SECRET" TARGET_PASSWORD)
+        export BITWARDENCLI_APPDATA_DIR="$WORK/target"
+        "$BW" sync --session "$T" >/dev/null
+        "$BW" list items --session "$T" | ids > "$WORK/items"
+        "$BW" list items --trash --session "$T" | ids >> "$WORK/items"
+        "$BW" list folders --session "$T" | ids > "$WORK/folders"
+        log "target has $(wc -l < "$WORK/items") items (trash included) and $(wc -l < "$WORK/folders") folders"
+
+        if [ "$DRY_RUN" = true ]; then
+          rm -f "$WORK/vault.json"
+          log "dry run: nothing deleted or imported"
+          "$BW" logout >/dev/null
+          exit 0
+        fi
+
+        log "emptying target"
+        while read -r id; do "$BW" delete item "$id" --permanent --session "$T" >/dev/null; done < "$WORK/items"
+        while read -r id; do "$BW" delete folder "$id" --session "$T" >/dev/null; done < "$WORK/folders"
+
+        log "importing"
+        "$BW" import bitwardenjson "$WORK/vault.json" --session "$T" >/dev/null
+        rm -f "$WORK/vault.json"
+        "$BW" sync --session "$T" >/dev/null
+        m=$("$BW" list items --session "$T" | ids | wc -l)
+        "$BW" logout >/dev/null
+        [ "$m" -eq "$n" ] || fail "target has $m items after import, source had $n"
+        log "done: $m items copied"
 secrets:
   app:
     forceRename: vaultwarden-app
@@ -102,3 +245,13 @@ secrets:
       SMTP_FROM: bao:secret/data/vaultwarden/app#smtp_from
       YUBICO_CLIENT_ID: bao:secret/data/vaultwarden/app#yubico_client_id
       YUBICO_SECRET_KEY: bao:secret/data/vaultwarden/app#yubico_secret_key
+  mirror:
+    forceRename: vaultwarden-mirror
+    includeChecksumInControllers: [mirror]
+    stringData:
+      SOURCE_CLIENT_ID: bao:secret/data/vaultwarden/mirror#source_client_id
+      SOURCE_CLIENT_SECRET: bao:secret/data/vaultwarden/mirror#source_client_secret
+      SOURCE_PASSWORD: bao:secret/data/vaultwarden/mirror#source_password
+      TARGET_CLIENT_ID: bao:secret/data/vaultwarden/mirror#target_client_id
+      TARGET_CLIENT_SECRET: bao:secret/data/vaultwarden/mirror#target_client_secret
+      TARGET_PASSWORD: bao:secret/data/vaultwarden/mirror#target_password

@@ -50,6 +50,18 @@
         "repository\\s*=\\s*\"(?<depName>[^\"]+)\"\\s*,?\\s*tag\\s*=\\s*\"(?<currentValue>[^\"]+)\""
       ],
       "datasourceTemplate": "docker"
+    },
+    {
+      // Bitwarden CLI that the Vaultwarden mirror job installs from npm on each run
+      "customType": "regex",
+      "managerFilePatterns": [
+        "apps/vaultwarden.yaml"
+      ],
+      "matchStrings": [
+        "BW_CLI_VERSION:\\s*'?(?<currentValue>[0-9.]+)'?"
+      ],
+      "depNameTemplate": "@bitwarden/cli",
+      "datasourceTemplate": "npm"
     }
   ],
   "nix": {
