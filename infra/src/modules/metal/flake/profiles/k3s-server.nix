@@ -73,6 +73,9 @@
   services.k3s = {
     enable = true;
     role = "server";
+    # Kubernetes minor version, raised one step at a time (staging first);
+    # patch releases come with nixpkgs updates
+    package = pkgs.k3s_1_36;
     manifests.gateway-api.source = pkgs.fetchurl {
       url = "https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.0/standard-install.yaml";
       hash = "sha256-akAp5mFEbWSt2GagDs3EDBQhm2h3erYUxc2qwK20gfE=";
