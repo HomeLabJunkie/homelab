@@ -23,6 +23,36 @@ resource "kubernetes_manifest" "istio" {
             profile = "ambient"
             # TODO: Revisit resource sizing after measuring usage.
             resources = { requests = { cpu = "100m", memory = "128Mi" } }
+            meshConfig = {
+              # JSON access log for the gateways, turned on by the Telemetry in istio-resources.
+              # The path leaves out the query string, so OIDC codes and tokens are never logged.
+              extensionProviders = [{
+                name = "gateway-access-log"
+                envoyFileAccessLog = {
+                  path = "/dev/stdout"
+                  logFormat = {
+                    labels = {
+                      start_time     = "%START_TIME%"
+                      method         = "%REQ(:METHOD)%"
+                      host           = "%REQ(:AUTHORITY)%"
+                      path           = "%PATH(WQ:ORIG)%"
+                      protocol       = "%PROTOCOL%"
+                      status         = "%RESPONSE_CODE%"
+                      response_flags = "%RESPONSE_FLAGS%"
+                      duration_ms    = "%DURATION%"
+                      bytes_received = "%BYTES_RECEIVED%"
+                      bytes_sent     = "%BYTES_SENT%"
+                      # Visitor address as Cloudflare saw it; empty for LAN/VPN requests
+                      client_ip      = "%REQ(CF-CONNECTING-IP)%"
+                      downstream_ip  = "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+                      user_agent     = "%REQ(USER-AGENT)%"
+                      upstream_host  = "%UPSTREAM_HOST%"
+                      route          = "%ROUTE_NAME%"
+                    }
+                  }
+                }
+              }]
+            }
           })
         }
         }, {
@@ -192,6 +222,21 @@ resource "kubernetes_manifest" "istio_resources" {
                     secretName = "apex-tls"
                     issuerRef  = { kind = "ClusterIssuer", name = "acme" }
                     dnsNames   = [var.domain]
+                  }
+                }
+              }
+              # Access logs from both gateways (not from apps; ztunnel already logs connections)
+              gateway-access-log = {
+                forceRename = "gateway-access-log"
+                manifest = {
+                  apiVersion = "telemetry.istio.io/v1"
+                  kind       = "Telemetry"
+                  metadata   = { namespace = "istio-system" }
+                  spec = {
+                    targetRefs = [
+                      for name in ["gateway", "public"] : { group = "gateway.networking.k8s.io", kind = "Gateway", name = name }
+                    ]
+                    accessLogging = [{ providers = [{ name = "gateway-access-log" }] }]
                   }
                 }
               }
