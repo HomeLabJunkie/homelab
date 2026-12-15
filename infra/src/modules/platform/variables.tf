@@ -84,3 +84,9 @@ variable "excluded_apps" {
   default     = []
   description = "Files in apps/ (without .yaml) that this environment doesn't deploy."
 }
+
+variable "public_sso" {
+  type        = bool
+  default     = true
+  description = "Serve Kanidm through the Cloudflare tunnel; false keeps it on the LAN gateway (staging, whose names Universal SSL doesn't cover)."
+}
