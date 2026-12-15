@@ -108,10 +108,11 @@ EOT
                 enabled = true
                 kind    = "HTTPRoute"
                 # Public through the Cloudflare tunnel so SSO works for apps used away from home
-                # (the custody app); LDAPS (636) stays cluster-internal
-                annotations = { "external-dns.kubernetes.io/cloudflare-proxied" = "true" }
+                # (the custody app); LDAPS (636) stays cluster-internal. Environments without
+                # public SSO keep it on the LAN gateway.
+                annotations = var.public_sso ? { "external-dns.kubernetes.io/cloudflare-proxied" = "true" } : {}
                 parentRefs = [{
-                  name        = "public"
+                  name        = var.public_sso ? "public" : "gateway"
                   namespace   = "istio-system"
                   sectionName = "https"
                 }]

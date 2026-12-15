@@ -25,6 +25,12 @@ resource "kubernetes_manifest" "loki" {
                 enabled = true
                 size    = "2Gi"
               }
+              # Keep 14 days; without this, logs are never deleted and fill the volume.
+              # Merged into the chart's default config.
+              config = {
+                compactor     = { retention_enabled = true }
+                limits_config = { retention_period = "336h" }
+              }
             }
             promtail = {
               resources = { requests = { cpu = "10m", memory = "32Mi" } }
