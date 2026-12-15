@@ -85,8 +85,11 @@ route:
   main:
     enabled: true
     kind: HTTPRoute
+    # Public through the Cloudflare tunnel; the app itself requires Kanidm SSO
+    annotations:
+      external-dns.kubernetes.io/cloudflare-proxied: 'true'
     parentRefs:
-      - name: gateway
+      - name: public
         namespace: istio-system
         sectionName: https
     hostnames:
