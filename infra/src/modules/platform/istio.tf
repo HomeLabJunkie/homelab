@@ -43,11 +43,11 @@ resource "kubernetes_manifest" "istio" {
                       bytes_received = "%BYTES_RECEIVED%"
                       bytes_sent     = "%BYTES_SENT%"
                       # Visitor address as Cloudflare saw it; empty for LAN/VPN requests
-                      client_ip      = "%REQ(CF-CONNECTING-IP)%"
-                      downstream_ip  = "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
-                      user_agent     = "%REQ(USER-AGENT)%"
-                      upstream_host  = "%UPSTREAM_HOST%"
-                      route          = "%ROUTE_NAME%"
+                      client_ip     = "%REQ(CF-CONNECTING-IP)%"
+                      downstream_ip = "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+                      user_agent    = "%REQ(USER-AGENT)%"
+                      upstream_host = "%UPSTREAM_HOST%"
+                      route         = "%ROUTE_NAME%"
                     }
                   }
                 }
