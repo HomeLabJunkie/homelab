@@ -151,6 +151,11 @@ Plus the platform's own tools: Argo CD, Forgejo, Grafana, Headlamp, Kiali, Kanid
         <td>Single sign-on with passkeys</td>
     </tr>
     <tr>
+        <td><img width="32" src="https://github.com/kiali.png"></td>
+        <td><a href="https://kiali.io">Kiali</a></td>
+        <td>Service mesh console: live traffic graph for Istio</td>
+    </tr>
+    <tr>
         <td><img width="32" src="https://github.com/home-operations.png"></td>
         <td><a href="https://github.com/home-operations/kromgo">Kromgo</a></td>
         <td>Live status badges from Prometheus for this README</td>
