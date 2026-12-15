@@ -1,4 +1,4 @@
-# Logs in Grafana: a "Logs" dashboard over Loki, and Kubernetes events kept in Loki.
+# Logs in Grafana: "Logs" and "Access logs" dashboards over Loki, and Kubernetes events kept in Loki.
 # Events only live about an hour in the API server; event-exporter prints each one
 # as a JSON line, which promtail ships to Loki like any other pod output.
 # Query them with {app="event-exporter"} | json
@@ -23,7 +23,10 @@ resource "kubernetes_manifest" "logs" {
             # as written, not be read as Helm templates
             global = {
               templateEvaluation = {
-                excludePaths = [["configMaps", "dashboard", "data", "logs.json"]]
+                excludePaths = [
+                  ["configMaps", "dashboard", "data", "logs.json"],
+                  ["configMaps", "access-dashboard", "data", "access-logs.json"],
+                ]
               }
             }
             controllers = {
@@ -103,6 +106,11 @@ resource "kubernetes_manifest" "logs" {
               dashboard = {
                 labels = { grafana_dashboard = "1" }
                 data   = { "logs.json" = file("${path.module}/logs/dashboard.json") }
+              }
+              # Gateway access logs (JSON lines from the Istio gateways, see istio.tf)
+              access-dashboard = {
+                labels = { grafana_dashboard = "1" }
+                data   = { "access-logs.json" = file("${path.module}/logs/access-dashboard.json") }
               }
             }
             persistence = {
