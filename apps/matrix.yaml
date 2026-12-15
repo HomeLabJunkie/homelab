@@ -8,7 +8,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/matrix-construct/tuwunel
-          tag: v2.1.0
+          tag: v2.1.1
         env:
           TUWUNEL_CONFIG: /config/tuwunel.toml
         resources:
