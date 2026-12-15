@@ -35,7 +35,7 @@ resource "kubernetes_manifest" "istio" {
                       start_time     = "%START_TIME%"
                       method         = "%REQ(:METHOD)%"
                       host           = "%REQ(:AUTHORITY)%"
-                      path           = "%PATH(WQ:ORIG)%"
+                      path           = "%PATH(WQ)%"
                       protocol       = "%PROTOCOL%"
                       status         = "%RESPONSE_CODE%"
                       response_flags = "%RESPONSE_FLAGS%"
