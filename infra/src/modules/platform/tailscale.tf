@@ -21,7 +21,7 @@ resource "kubernetes_manifest" "tailscale" {
                 serviceAccount = { identifier = "main" }
                 containers = {
                   main = {
-                    image = { repository = "ghcr.io/tailscale/tailscale", tag = "v1.106.5" }
+                    image = { repository = "ghcr.io/tailscale/tailscale", tag = "v1.106.6" }
                     env = {
                       TS_HOSTNAME            = "${var.resource_prefix}-router"
                       TS_KUBE_SECRET         = "tailscale-state"
