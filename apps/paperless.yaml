@@ -8,7 +8,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/paperless-ngx/paperless-ngx
-          tag: 3.6.0
+          tag: 3.6.1
         env:
           PAPERLESS_URL: 'https://paperless.{{ .Values.global.domain }}'
           PAPERLESS_TIME_ZONE: America/Chicago
