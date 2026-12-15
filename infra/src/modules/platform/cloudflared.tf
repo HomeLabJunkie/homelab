@@ -23,8 +23,18 @@ resource "kubernetes_manifest" "cloudflared" {
                     credentials-file = "/etc/cloudflared/credentials.json"
                     metrics          = "0.0.0.0:2000"
                     no-autoupdate    = true
-                    # Only the website and the README badges are public; every other host is LAN/VPN-only
+                    # Public hosts; every other host is LAN/VPN-only
                     ingress = [
+                      {
+                        # Kanidm, for SSO from outside the LAN
+                        hostname = "auth.${var.domain}"
+                        service  = "https://public-istio.istio-system"
+                      },
+                      {
+                        # Custody calendar (signs in through Kanidm)
+                        hostname = "custody.${var.domain}"
+                        service  = "https://public-istio.istio-system"
+                      },
                       {
                         hostname = "www.${var.domain}"
                         service  = "https://public-istio.istio-system"

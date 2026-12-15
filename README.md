@@ -68,7 +68,7 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 | [Linkwarden](https://linkwarden.app) | Bookmarks | LAN / VPN |
 | [Matrix](https://matrix.org) | Chat (Tuwunel and FluffyChat) | LAN / VPN |
 | [OpenCloud](https://opencloud.eu) | Files | LAN / VPN |
-| Overnights | My custody calendar | LAN / VPN |
+| Overnights | My custody calendar | Internet (Kanidm SSO) |
 | [PairDrop](https://pairdrop.net) | Local file sharing | LAN / VPN |
 | [Paperless-ngx](https://docs.paperless-ngx.com) | Scanned documents with OCR and full-text search | LAN / VPN |
 | [OpenSpeedTest](https://openspeedtest.com) | Network speed test | LAN / VPN |
@@ -264,7 +264,9 @@ must list its host.
   certificate doesn't cover the bare domain.
 - `public` denies any request carrying a `Remote-User` header, so a forged identity header can't
   reach an app.
-- Kanidm (single sign-on) is never public.
+- Kanidm (single sign-on) is public so that apps used away from home can sign in (today only the
+  custody app). Its LDAPS port stays inside the cluster, and a public app must still require a
+  Kanidm sign-in itself.
 
 ## Credentials
 

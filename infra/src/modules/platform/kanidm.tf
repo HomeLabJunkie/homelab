@@ -107,8 +107,11 @@ EOT
               main = {
                 enabled = true
                 kind    = "HTTPRoute"
+                # Public through the Cloudflare tunnel so SSO works for apps used away from home
+                # (the custody app); LDAPS (636) stays cluster-internal
+                annotations = { "external-dns.kubernetes.io/cloudflare-proxied" = "true" }
                 parentRefs = [{
-                  name        = "gateway"
+                  name        = "public"
                   namespace   = "istio-system"
                   sectionName = "https"
                 }]
