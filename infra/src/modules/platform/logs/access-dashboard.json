@@ -444,7 +444,11 @@
             },
             "renameByName": {
               "client_ip": "Visitor IP",
-              "Value": "Requests"
+              "Value #A": "Requests"
+            },
+            "indexByName": {
+              "client_ip": 0,
+              "Value #A": 2
             }
           }
         },
@@ -462,7 +466,20 @@
       ],
       "fieldConfig": {
         "defaults": {},
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -505,7 +522,13 @@
               "host": "Site",
               "path": "Path",
               "status": "Status",
-              "Value": "Requests"
+              "Value #A": "Requests"
+            },
+            "indexByName": {
+              "host": 0,
+              "path": 1,
+              "status": 2,
+              "Value #A": 4
             }
           }
         },
@@ -523,7 +546,20 @@
       ],
       "fieldConfig": {
         "defaults": {},
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
