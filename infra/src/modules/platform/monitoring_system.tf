@@ -115,7 +115,7 @@ resource "kubernetes_manifest" "monitoring_system" {
                 patch = { resources = { requests = { cpu = "10m", memory = "32Mi" } } }
               }
             }
-            kube-state-metrics       = { resources = { requests = { cpu = "10m", memory = "32Mi" } } }
+            kube-state-metrics = { resources = { requests = { cpu = "10m", memory = "32Mi" } } }
             prometheus-node-exporter = {
               resources = { requests = { cpu = "10m", memory = "32Mi" } }
               # Collectors that are off by default, for the Node Exporter Full dashboard
