@@ -118,9 +118,9 @@ resource "kubernetes_manifest" "monitoring_system" {
             kube-state-metrics       = { resources = { requests = { cpu = "10m", memory = "32Mi" } } }
             prometheus-node-exporter = { resources = { requests = { cpu = "10m", memory = "32Mi" } } }
             # Only Linux nodes here: skip the AIX and macOS node-exporter dashboards
-            nodeExporter = { operatingSystems = { aix = { enabled = false }, darwin = { enabled = false } } }
-            kubeEtcd                 = { endpoints = var.control_plane_ips }
-            kubeApiServer            = { serviceMonitor = local.control_plane_service_monitors.apiserver }
+            nodeExporter  = { operatingSystems = { aix = { enabled = false }, darwin = { enabled = false } } }
+            kubeEtcd      = { endpoints = var.control_plane_ips }
+            kubeApiServer = { serviceMonitor = local.control_plane_service_monitors.apiserver }
             kubeControllerManager = {
               endpoints      = var.control_plane_ips
               serviceMonitor = local.control_plane_service_monitors.controller_manager
