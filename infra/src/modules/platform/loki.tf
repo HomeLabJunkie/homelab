@@ -30,6 +30,10 @@ resource "kubernetes_manifest" "loki" {
               config = {
                 compactor     = { retention_enabled = true }
                 limits_config = { retention_period = "336h" }
+                # Each count query is split into 30-minute pieces and sharded about 16 ways,
+                # so a dashboard of them overflows the default queue of 100
+                # ("too many outstanding requests")
+                query_scheduler = { max_outstanding_requests_per_tenant = 4096 }
               }
             }
             promtail = {
