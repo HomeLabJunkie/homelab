@@ -117,8 +117,10 @@ resource "kubernetes_manifest" "monitoring_system" {
             }
             kube-state-metrics       = { resources = { requests = { cpu = "10m", memory = "32Mi" } } }
             prometheus-node-exporter = { resources = { requests = { cpu = "10m", memory = "32Mi" } } }
-            kubeEtcd                 = { endpoints = var.control_plane_ips }
-            kubeApiServer            = { serviceMonitor = local.control_plane_service_monitors.apiserver }
+            # Only Linux nodes here: skip the AIX and macOS node-exporter dashboards
+            nodeExporter  = { operatingSystems = { aix = { enabled = false }, darwin = { enabled = false } } }
+            kubeEtcd      = { endpoints = var.control_plane_ips }
+            kubeApiServer = { serviceMonitor = local.control_plane_service_monitors.apiserver }
             kubeControllerManager = {
               endpoints      = var.control_plane_ips
               serviceMonitor = local.control_plane_service_monitors.controller_manager
@@ -162,7 +164,22 @@ resource "kubernetes_manifest" "monitoring_system" {
                     values   = ["argocd-metrics", "argocd-server-metrics", "argocd-repo-server-metrics"]
                   }]
                 }
-                endpoints = [{ port = "http-metrics" }]
+                endpoints = [{
+                  port = "http-metrics"
+                  # The ArgoCD dashboard (14584) expects the upstream job names; ours default
+                  # to the Service names
+                  relabelings = [{
+                    sourceLabels = ["job"]
+                    regex        = "argocd-application-controller-metrics"
+                    targetLabel  = "job"
+                    replacement  = "argocd-metrics"
+                    }, {
+                    sourceLabels = ["job"]
+                    regex        = "argocd-repo-server-metrics"
+                    targetLabel  = "job"
+                    replacement  = "argocd-repo-server"
+                  }]
+                }]
               }]
               prometheusSpec = {
                 ruleSelectorNilUsesHelmValues           = false
