@@ -147,7 +147,9 @@ resource "kubernetes_manifest" "monitoring_system" {
                 name              = "istiod"
                 namespaceSelector = { matchNames = ["istio-system"] }
                 selector          = { matchLabels = { app = "istiod" } }
-                endpoints         = [{ port = "http-monitoring" }]
+                # The Istio Control Plane dashboard filters its Go runtime panels on app="istiod"
+                podTargetLabels = ["app"]
+                endpoints       = [{ port = "http-monitoring" }]
                 }, {
                 # Argo CD installs before the monitoring stack, so its chart can't
                 # create ServiceMonitors; its metrics Services are scraped from here
