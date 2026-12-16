@@ -15,6 +15,8 @@ resource "kubernetes_manifest" "grafana" {
         helm = {
           releaseName = "grafana"
           values = yamlencode({
+            # Scrape Grafana's own metrics for the Grafana Overview dashboard
+            serviceMonitor = { enabled = true }
             # Community dashboards from grafana.com, downloaded when Grafana starts.
             # Pinned revisions; the ${DS_PROMETHEUS} placeholder some of them carry becomes our Prometheus.
             dashboardProviders = {
