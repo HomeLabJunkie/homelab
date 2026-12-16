@@ -115,8 +115,26 @@ resource "kubernetes_manifest" "monitoring_system" {
                 patch = { resources = { requests = { cpu = "10m", memory = "32Mi" } } }
               }
             }
-            kube-state-metrics       = { resources = { requests = { cpu = "10m", memory = "32Mi" } } }
-            prometheus-node-exporter = { resources = { requests = { cpu = "10m", memory = "32Mi" } } }
+            kube-state-metrics = { resources = { requests = { cpu = "10m", memory = "32Mi" } } }
+            prometheus-node-exporter = {
+              resources = { requests = { cpu = "10m", memory = "32Mi" } }
+              # Collectors that are off by default, for the Node Exporter Full dashboard
+              extraArgs = [
+                "--collector.systemd",
+                "--collector.systemd.unit-include=.+\\.(service|timer|socket)",
+                "--collector.processes",
+                "--collector.tcpstat",
+                "--collector.interrupts",
+              ]
+              # The systemd collector talks to systemd over the host's D-Bus socket
+              extraHostVolumeMounts = [{
+                name      = "dbus"
+                hostPath  = "/run/dbus/system_bus_socket"
+                type      = "Socket"
+                mountPath = "/var/run/dbus/system_bus_socket"
+                readOnly  = true
+              }]
+            }
             # Only Linux nodes here: skip the AIX and macOS node-exporter dashboards
             nodeExporter  = { operatingSystems = { aix = { enabled = false }, darwin = { enabled = false } } }
             kubeEtcd      = { endpoints = var.control_plane_ips }
