@@ -68,7 +68,7 @@ resource "kubernetes_manifest" "cloudflared" {
                     args = ["tunnel", "--config", "/etc/cloudflared/config.yaml", "run"]
                     image = {
                       repository = "docker.io/cloudflare/cloudflared"
-                      tag        = "2026.12.0"
+                      tag        = "2026.12.1"
                     }
                     # TODO: Revisit resource sizing after measuring usage.
                     resources = { requests = { cpu = "10m", memory = "32Mi" } }
