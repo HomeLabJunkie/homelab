@@ -26,7 +26,7 @@ resource "kubernetes_manifest" "rook_ceph" {
         }, {
         repoURL        = "https://ceph.github.io/ceph-csi-operator"
         chart          = "ceph-csi-drivers"
-        targetRevision = "1.1.0"
+        targetRevision = "1.1.1"
         helm = {
           releaseName = "ceph-csi-drivers"
           values = yamlencode({
