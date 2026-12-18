@@ -11,7 +11,7 @@ resource "kubernetes_manifest" "cert_manager" {
       sources = [{
         repoURL        = "quay.io/jetstack/charts"
         chart          = "cert-manager"
-        targetRevision = "1.21.3"
+        targetRevision = "v1.22.0"
         helm = {
           releaseName = "cert-manager"
           values = yamlencode({
