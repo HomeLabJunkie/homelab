@@ -12,6 +12,9 @@ import (
 	"k8s.io/client-go/dynamic"
 )
 
+// driftedImage is an older image than the app deploys, for Argo CD to repair.
+const driftedImage = "docker.io/library/busybox:1.36.1"
+
 var _ = Describe("GitOps", Label("gitops"), func() {
 	It("repairs a deliberate change to the deployed image", func(ctx SpecContext) {
 		client, err := dynamic.NewForConfig(lab.RESTConfig())
@@ -40,14 +43,17 @@ var _ = Describe("GitOps", Label("gitops"), func() {
 		original, err := deployments.Get(ctx, "test-writer", metav1.GetOptions{})
 		Expect(err).NotTo(HaveOccurred())
 		Expect(original.Spec.Template.Spec.Containers).To(HaveLen(1))
-		Expect(original.Spec.Template.Spec.Containers[0].Image).To(Equal("docker.io/library/busybox:1.37.0"))
+		// Renovate updates the app's image, so restore whatever is deployed
+		originalImage := original.Spec.Template.Spec.Containers[0].Image
+		Expect(originalImage).To(HavePrefix("docker.io/library/busybox:"))
+		Expect(originalImage).NotTo(Equal(driftedImage))
 		DeferCleanup(func(ctx SpecContext) {
 			restore := []byte(`{
 				"metadata": {"uid": "` + string(original.UID) + `"},
 				"spec": {
 					"template": {
 						"spec": {
-							"containers": [{"name": "main", "image": "docker.io/library/busybox:1.37.0"}]
+							"containers": [{"name": "main", "image": "` + originalImage + `"}]
 						}
 					}
 				}
@@ -66,7 +72,7 @@ var _ = Describe("GitOps", Label("gitops"), func() {
 			"spec": {
 				"template": {
 					"spec": {
-						"containers": [{"name": "main", "image": "docker.io/library/busybox:1.36.1"}]
+						"containers": [{"name": "main", "image": "` + driftedImage + `"}]
 					}
 				}
 			}
@@ -80,14 +86,14 @@ var _ = Describe("GitOps", Label("gitops"), func() {
 		)
 		Expect(err).NotTo(HaveOccurred())
 		Expect(changed.Spec.Template.Spec.Containers).To(HaveLen(1))
-		Expect(changed.Spec.Template.Spec.Containers[0].Image).To(Equal("docker.io/library/busybox:1.36.1"))
+		Expect(changed.Spec.Template.Spec.Containers[0].Image).To(Equal(driftedImage))
 
 		Eventually(func(g Gomega) {
 			current, err := deployments.Get(ctx, original.Name, metav1.GetOptions{})
 			g.Expect(err).NotTo(HaveOccurred())
 			g.Expect(current.UID).To(Equal(original.UID))
 			g.Expect(current.Spec.Template.Spec.Containers).To(HaveLen(1))
-			g.Expect(current.Spec.Template.Spec.Containers[0].Image).To(Equal("docker.io/library/busybox:1.37.0"))
+			g.Expect(current.Spec.Template.Spec.Containers[0].Image).To(Equal(originalImage))
 			g.Expect(current.Status.ObservedGeneration).To(Equal(current.Generation))
 			g.Expect(current.Status.UpdatedReplicas).To(Equal(int32(1)))
 			g.Expect(current.Status.Replicas).To(Equal(int32(1)))
