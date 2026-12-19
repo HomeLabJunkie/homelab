@@ -33,7 +33,7 @@ resource "kubernetes_manifest" "monitoring_system" {
       sources = [{
         repoURL        = "ghcr.io/prometheus-community/charts"
         chart          = "kube-prometheus-stack"
-        targetRevision = "96.8.1"
+        targetRevision = "96.8.2"
         helm = {
           releaseName = "monitoring-system"
           values = yamlencode({
