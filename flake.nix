@@ -21,6 +21,11 @@
     {
       formatter.${system} = pkgs.nixfmt-tree;
 
+      # The controller VM's own system; apply it there with `just controller`
+      nixosConfigurations.nix-ctl = nixpkgs.lib.nixosSystem {
+        modules = [ ./controller/configuration.nix ];
+      };
+
       devShells.${system}.default = pkgs.mkShell {
         packages = with pkgs; [
           nixie.packages.${system}.default
