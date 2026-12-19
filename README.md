@@ -228,7 +228,7 @@ Plus the platform's own tools: Argo CD, Forgejo, Grafana, Headlamp, Kiali, Kanid
     <tr>
         <td><img width="32" src="https://github.com/velero-io.png"></td>
         <td><a href="https://velero.io">Velero</a></td>
-        <td>Backup and restore to R2, volumes included: hourly (kept 48 hours) and daily (kept 14 days)</td>
+        <td>Backup and restore to R2, volumes included: hourly (kept 48 hours) and daily (kept 10 days)</td>
     </tr>
     <tr>
         <td><img width="32" src="https://zotregistry.dev/v2.0.2/assets/images/logo.svg"></td>

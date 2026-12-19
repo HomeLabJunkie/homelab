@@ -70,12 +70,12 @@ variable "backup_schedules" {
     ttl      = string
   }))
   description = "Velero schedules (cron in UTC) and how long each keeps its backups."
-  # Hourly backups kept 2 days for quick undo, plus a daily one kept 14 days.
+  # Hourly backups kept 2 days for quick undo, plus a daily one kept 10 days.
   # Every backup of a changing database adds new chunks, so long hourly
   # retention filled most of R2's 10 GB free tier (2026-12-06).
   default = {
     cluster = { schedule = "0 * * * *", ttl = "48h0m0s" }
-    daily   = { schedule = "30 8 * * *", ttl = "336h0m0s" } # 2:30 AM Central, before the Kured window
+    daily   = { schedule = "30 8 * * *", ttl = "240h0m0s" } # 2:30 AM Central, before the Kured window
   }
 }
 
