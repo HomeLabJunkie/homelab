@@ -256,6 +256,9 @@ Changes are made on GitHub. Forgejo pulls this repo every 3 minutes, so a merged
 `apps/` goes live within about 5 minutes, with no deploy.
 `just deploy` is only needed for changes under `infra/` (OpenTofu) and for node OS updates.
 
+The controller's own system is in this flake too, so lock file updates cover it. After merging one,
+run `just controller` on the controller, and reboot it if the kernel changed.
+
 ## Exposure
 
 Everything is LAN-only by default: routes attach to the `gateway` Gateway on a LAN IP, reachable

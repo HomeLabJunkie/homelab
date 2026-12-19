@@ -8,6 +8,10 @@ mod infra "infra/justfile"
 @user action target username *arguments:
     cd infra && python3 src/scripts/user.py "$@"
 
+# Update the controller's own system; run on the controller (action: switch, boot, dry-activate)
+controller action="switch":
+    nixos-rebuild "{{ action }}" --flake .#nix-ctl --sudo
+
 docs:
     mdbook-mermaid install docs
     mdbook serve docs --port 8000
