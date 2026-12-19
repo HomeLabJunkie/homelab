@@ -12,7 +12,7 @@ resource "kubernetes_manifest" "rook_ceph" {
       sources = [{
         repoURL        = "ghcr.io/rook"
         chart          = "rook-ceph"
-        targetRevision = "1.21.4"
+        targetRevision = "1.21.5"
         helm = {
           releaseName = "rook-ceph"
           values = yamlencode({
@@ -26,7 +26,7 @@ resource "kubernetes_manifest" "rook_ceph" {
         }, {
         repoURL        = "https://ceph.github.io/ceph-csi-operator"
         chart          = "ceph-csi-drivers"
-        targetRevision = "1.1.1"
+        targetRevision = "1.1.2"
         helm = {
           releaseName = "ceph-csi-drivers"
           values = yamlencode({
@@ -102,7 +102,7 @@ resource "kubernetes_manifest" "rook_ceph" {
         }, {
         repoURL        = "ghcr.io/rook"
         chart          = "rook-ceph-cluster"
-        targetRevision = "1.21.4"
+        targetRevision = "1.21.5"
         helm = {
           releaseName = "rook-ceph"
           values = yamlencode({
