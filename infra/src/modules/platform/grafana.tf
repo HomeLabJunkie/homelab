@@ -73,10 +73,32 @@ resource "kubernetes_manifest" "grafana" {
                 memory = "256Mi"
               }
             }
+            # Grafana's SQLite database (login sessions, user preferences, stars) on a
+            # Ceph volume, so a restart or node drain no longer logs everyone out.
+            # Dashboards still come from the sidecar and grafana.com, not the database.
+            persistence = {
+              enabled = true
+              size    = "1Gi"
+            }
+            # A ReadWriteOnce volume can't be shared, so stop the old pod before starting the new one.
+            # Same effect as Recreate for one replica; switching the type to Recreate fails
+            # ArgoCD's server-side diff, because the live object keeps its rollingUpdate block.
+            deploymentStrategy = {
+              type          = "RollingUpdate"
+              rollingUpdate = { maxSurge = 0, maxUnavailable = 1 }
+            }
+            # The chart's pod fsGroup (472) already gives Grafana the volume; skip the root chown init container
+            initChownData = { enabled = false }
             "grafana.ini" = {
-              auth = { disable_login_form = true }
+              auth = {
+                disable_login_form = true
+                # With auto_login, /login would send a signed-out user straight back to Kanidm
+                # and sign them in again; land on the login page with auto login off instead
+                signout_redirect_url = "https://grafana.${var.domain}/login?disableAutoLogin=true"
+              }
               "auth.generic_oauth" = {
                 allow_assign_grafana_admin = true
+                auto_login                 = true # skip Grafana's "Sign in with SSO" page
                 role_attribute_path        = "contains(groups[*], 'admins@${var.domain}') && 'GrafanaAdmin' || contains(groups[*], 'developers@${var.domain}') && 'Editor' || 'Viewer'"
                 api_url                    = "https://auth.${var.domain}/oauth2/openid/grafana/userinfo"
                 auth_url                   = "https://auth.${var.domain}/ui/oauth2"
