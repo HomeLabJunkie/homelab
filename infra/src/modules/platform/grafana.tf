@@ -80,8 +80,13 @@ resource "kubernetes_manifest" "grafana" {
               enabled = true
               size    = "1Gi"
             }
-            # A ReadWriteOnce volume can't be shared, so stop the old pod before starting the new one
-            deploymentStrategy = { type = "Recreate" }
+            # A ReadWriteOnce volume can't be shared, so stop the old pod before starting the new one.
+            # Same effect as Recreate for one replica; switching the type to Recreate fails
+            # ArgoCD's server-side diff, because the live object keeps its rollingUpdate block.
+            deploymentStrategy = {
+              type          = "RollingUpdate"
+              rollingUpdate = { maxSurge = 0, maxUnavailable = 1 }
+            }
             # The chart's pod fsGroup (472) already gives Grafana the volume; skip the root chown init container
             initChownData = { enabled = false }
             "grafana.ini" = {
