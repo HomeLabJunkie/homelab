@@ -5,6 +5,23 @@ let
   keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPKA7p/XkljSq3wl2C6OOTOhyH4/L1J4szvch6pQFpR/ jeff@laptops"
   ];
+
+  # Nightly backup of what exists only on nix-ctl (pass store, GPG and SSH keys, cluster
+  # settings). unraid fetches it over SSH with a key that can run nothing but this script,
+  # then copies it to its backup share and both WD NAS boxes. The archive is encrypted to
+  # the homelab-pass GPG key before it leaves the VM; restore with gpg --decrypt | tar xz.
+  backupExport = pkgs.writeShellScript "nix-ctl-backup-export" ''
+    set -euo pipefail
+    export PATH=${pkgs.lib.makeBinPath [ pkgs.coreutils pkgs.gnutar pkgs.gzip pkgs.gnupg ]}
+    cd /home/jeff
+    items=()
+    for p in .password-store .gnupg .ssh .config/homelab backups pass-backup set-cloudflare-creds; do
+      [ -e "$p" ] && items+=("$p")
+    done
+    tar --create --gzip --file - --exclude='.gnupg/S.*' "''${items[@]}" 2>/dev/null |
+      gpg --batch --quiet --trust-model always --encrypt --recipient DBE5CCADF85CC601
+  '';
+  backupKey = ''command="${backupExport}",restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIdhxMrJd+SfJJS12wWuMt2BXeJFxndSHL47U12qn+6u unraid-nix-backup'';
 in
 {
   imports = [ ./hardware-configuration.nix ];
@@ -49,7 +66,7 @@ in
     extraGroups = [ "wheel" ];
     # Keep user services (the SSH agent Nixie uses) running between logins
     linger = true;
-    openssh.authorizedKeys.keys = keys;
+    openssh.authorizedKeys.keys = keys ++ [ backupKey ];
   };
   users.users.root.openssh.authorizedKeys.keys = keys;
   # Nixie needs sudo to bind privileged PXE ports.
