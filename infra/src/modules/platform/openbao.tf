@@ -12,7 +12,7 @@ resource "kubernetes_manifest" "openbao" {
       sources = [{
         repoURL        = "ghcr.io/bank-vaults/helm-charts"
         chart          = "vault-operator"
-        targetRevision = "1.24.1"
+        targetRevision = "1.25.0"
         helm = {
           releaseName = "openbao"
           values      = yamlencode({ watchNamespace = "openbao" })
@@ -20,7 +20,7 @@ resource "kubernetes_manifest" "openbao" {
         }, {
         repoURL        = "ghcr.io/bank-vaults/helm-charts"
         chart          = "secrets-webhook"
-        targetRevision = "0.4.1"
+        targetRevision = "0.5.0"
         helm = {
           releaseName = "openbao"
           values = yamlencode({
