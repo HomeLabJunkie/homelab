@@ -11,7 +11,8 @@ import (
 )
 
 var _ = Describe("Backups", Label("backups"), func() {
-	It("restores uploaded data into an independent volume", func(ctx SpecContext) {
+	// Every storage location a schedule writes to: R2 (default) and Garage on unraid
+	DescribeTable("restores uploaded data into an independent volume", func(ctx SpecContext, location string) {
 		t := GinkgoTB()
 		client := backupClient()
 		restoreNamespace := cluster.Namespace(ctx, t, lab.Client)
@@ -24,7 +25,7 @@ var _ = Describe("Backups", Label("backups"), func() {
 		}
 
 		By("uploading both source volumes to object storage")
-		backup := createBackup(ctx, client)
+		backup := createBackup(ctx, client, location)
 		AddReportEntry("backup", backup.Namespace+"/"+backup.Name)
 		waitForBackup(ctx, client, backup.Name)
 
@@ -97,5 +98,8 @@ var _ = Describe("Backups", Label("backups"), func() {
 			Expect(restoredData).To(Equal("backup-original-data"))
 			Expect(execInPod(ctx, writer, "cat", volume.Path+"/value")).To(Equal("source-after-backup"))
 		}
-	}, SpecTimeout(30*time.Minute))
+	},
+		Entry("from R2", "default", SpecTimeout(30*time.Minute)),
+		Entry("from Garage", "garage", SpecTimeout(30*time.Minute)),
+	)
 })

@@ -15,7 +15,8 @@ resource "kubernetes_secret_v1" "velero_credentials" {
 
   data = {
     velero-credentials = {
-      cloud = var.backup.credentials.repository_credentials
+      cloud  = var.backup.credentials.repository_credentials
+      garage = var.backup.credentials.local_repository_credentials
     }
     velero-repo-credentials = {
       repository-password = var.backup.credentials.repository_password
@@ -51,23 +52,39 @@ resource "kubernetes_manifest" "velero" {
             snapshotsEnabled = false # Ceph CSI snapshots, not AWS EBS snapshots.
             configuration = {
               features = "EnableCSI"
-              backupStorageLocation = [{
-                provider   = "aws"
-                bucket     = var.backup.location.bucket
-                accessMode = var.recovery_mode ? "ReadOnly" : "ReadWrite"
-                config = {
-                  region            = var.backup.location.region
-                  s3Url             = var.backup.location.endpoint
-                  checksumAlgorithm = ""
-                }
-              }]
+              backupStorageLocation = [
+                {
+                  name       = "default"
+                  provider   = "aws"
+                  bucket     = var.backup.location.bucket
+                  accessMode = var.recovery_mode ? "ReadOnly" : "ReadWrite"
+                  config = {
+                    region            = var.backup.location.region
+                    s3Url             = var.backup.location.endpoint
+                    checksumAlgorithm = ""
+                  }
+                },
+                {
+                  name       = "garage"
+                  provider   = "aws"
+                  bucket     = var.backup.local_location.bucket
+                  accessMode = var.recovery_mode ? "ReadOnly" : "ReadWrite"
+                  credential = { name = "velero-credentials", key = "garage" }
+                  config = {
+                    region            = var.backup.local_location.region
+                    s3Url             = var.backup.local_location.endpoint
+                    s3ForcePathStyle  = "true"
+                    checksumAlgorithm = ""
+                  }
+                },
+              ]
             }
             credentials = { existingSecret = "velero-credentials" }
             schedules = {
               for name, backup in var.backup_schedules : name => {
                 disabled = var.recovery_mode
                 schedule = backup.schedule
-                template = merge(local.velero_backup_template, { ttl = backup.ttl })
+                template = merge(local.velero_backup_template, { ttl = backup.ttl, storageLocation = backup.location })
               }
             }
             metrics = {
