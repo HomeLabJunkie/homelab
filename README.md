@@ -228,7 +228,7 @@ Plus the platform's own tools: Argo CD, Forgejo, Grafana, Headlamp, Kiali, Kanid
     <tr>
         <td><img width="32" src="https://github.com/velero-io.png"></td>
         <td><a href="https://velero.io">Velero</a></td>
-        <td>Backup and restore to R2, volumes included: hourly (kept 48 hours) and daily (kept 10 days)</td>
+        <td>Backup and restore, volumes included: hourly to Garage on unraid (kept 48 hours) and daily to R2 off site (kept 10 days)</td>
     </tr>
     <tr>
         <td><img width="32" src="https://zotregistry.dev/v2.0.2/assets/images/logo.svg"></td>
@@ -311,7 +311,7 @@ nothing. Secrets are written only by the generators in
 | Nodes | 4 mini PCs | 6 HP ProDesk 405 G4 Minis: OS on NVMe, Ceph on SATA, 3 replicas |
 | Controller | a laptop | NixOS VM on my NAS ([`controller/`](controller/)) |
 | Credentials | `pass` | `pass` on the controller, plus app credentials made outside the cluster (loaded into OpenBao on deploy) |
-| Backups | Backblaze B2 | Cloudflare R2, bucket-scoped token ([`backup` module](infra/src/modules/backup/)) |
+| Backups | Backblaze B2 | Hourly to [Garage](https://garagehq.deuxfleurs.fr) on the NAS (on site), daily to Cloudflare R2 (off site); bucket-scoped keys ([`backup` module](infra/src/modules/backup/)) |
 | Environments | production and staging | production, plus staging on three VMs (personal apps left out, short backup retention) |
 | CI / updates | Forgejo Actions, Renovate in-cluster | GitHub Actions (required checks), Renovate GitHub app with minor updates automerged; merges reach Forgejo through a pull mirror |
 | Apps | upstream set | upstream set without the blog, plus Trilium and my own apps |
