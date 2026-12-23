@@ -10,7 +10,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/asciimoo/nogon
-          tag: v0.22.0
+          tag: v0.23.0
         env:
           # Pin the data directory the image uses, so a future default can't switch to an empty one
           NOGON_DATA_DIR: /hister/data
