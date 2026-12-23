@@ -11,7 +11,8 @@ export KUBECONFIG="$PWD/infra/$env/kubeconfig.yaml"
 
 ## Back up the cluster
 
-Velero runs hourly backups. To create one now:
+Velero runs hourly backups to Garage on unraid (kept 2 days) and a daily backup
+to Cloudflare R2 (kept 10 days, off site). To create one now:
 
 ```sh
 velero backup create --from-schedule cluster --wait

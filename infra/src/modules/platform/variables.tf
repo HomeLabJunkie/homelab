@@ -53,9 +53,16 @@ variable "backup" {
       endpoint = string
       region   = string
     })
+    # Garage on unraid: on site, for the frequent backups
+    local_location = object({
+      bucket   = string
+      endpoint = string
+      region   = string
+    })
     credentials = object({
-      repository_credentials = string
-      repository_password    = string
+      repository_credentials       = string
+      local_repository_credentials = string
+      repository_password          = string
       usage = object({
         access_key_id     = string
         secret_access_key = string
@@ -68,14 +75,16 @@ variable "backup_schedules" {
   type = map(object({
     schedule = string
     ttl      = string
+    location = string
   }))
-  description = "Velero schedules (cron in UTC) and how long each keeps its backups."
-  # Hourly backups kept 2 days for quick undo, plus a daily one kept 10 days.
-  # Every backup of a changing database adds new chunks, so long hourly
-  # retention filled most of R2's 10 GB free tier (2026-12-06).
+  description = "Velero schedules (cron in UTC), how long each keeps its backups, and where they go (default = R2, garage = unraid)."
+  # Hourly backups kept 2 days for quick undo go to Garage on unraid: every
+  # backup of a changing database adds new chunks, and on R2 they filled most
+  # of the 10 GB free tier (2026-12-06). The daily one, kept 10 days, stays on
+  # R2 as the off-site copy.
   default = {
-    cluster = { schedule = "0 * * * *", ttl = "48h0m0s" }
-    daily   = { schedule = "30 8 * * *", ttl = "240h0m0s" } # 2:30 AM Central, before the Kured window
+    cluster = { schedule = "0 * * * *", ttl = "48h0m0s", location = "garage" }
+    daily   = { schedule = "30 8 * * *", ttl = "240h0m0s", location = "default" } # 2:30 AM Central, before the Kured window
   }
 }
 

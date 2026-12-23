@@ -136,7 +136,7 @@ func backupClient() crclient.Client {
 	return client
 }
 
-func createBackup(ctx context.Context, client crclient.Client) *velerov1.Backup {
+func createBackup(ctx context.Context, client crclient.Client, location string) *velerov1.Backup {
 	GinkgoHelper()
 	backup := &velerov1.Backup{
 		ObjectMeta: metav1.ObjectMeta{
@@ -144,6 +144,7 @@ func createBackup(ctx context.Context, client crclient.Client) *velerov1.Backup 
 			Namespace:    "velero",
 		},
 		Spec: velerov1.BackupSpec{
+			StorageLocation:    location,
 			IncludedNamespaces: []string{testNamespace},
 			IncludedResources:  []string{"persistentvolumeclaims", "persistentvolumes"},
 			LabelSelector: &metav1.LabelSelector{
