@@ -99,19 +99,21 @@ Although I try to keep external resources to a minimum, a few are still needed.
 Create an account for:
 
 - Cloudflare
-- Backblaze
+
+And run an S3-compatible object store on your LAN, such as [Garage](https://garagehq.deuxfleurs.fr)
+on a NAS (here: Garage on unraid).
 
 We use them for:
 
 | Provider | Resource | Purpose |
 | --- | --- | --- |
-| Cloudflare | R2 bucket | OpenTofu state |
+| Cloudflare | R2 buckets | OpenTofu state, daily encrypted volume backups (off site) |
 | Cloudflare | DNS | DNS and [DNS-01 challenge](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge) for certificates. A domain managed by Cloudflare is required. |
 | Cloudflare | Tunnel | Expose services to the internet without port forwarding |
-| Backblaze | B2 bucket | Encrypted volume backups |
+| Garage (LAN) | S3 bucket | Hourly encrypted volume backups (on site) |
 
 To avoid vendor lock-in, each external provider must have an equivalent alternative that is easy to replace:
 
-- Cloudflare R2 and Backblaze B2: any other S3-compatible object storage.
+- Cloudflare R2 and Garage: any other S3-compatible object storage.
 - Cloudflare Tunnel: access everything via VPN, or use port forwarding,
   or a small VPS with WireGuard to route traffic (see also [awesome tunneling](https://github.com/anderspitman/awesome-tunneling)).

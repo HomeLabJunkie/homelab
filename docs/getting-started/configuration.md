@@ -79,19 +79,28 @@ pass insert homelab/production/cloudflare/token-id
 pass insert homelab/production/cloudflare/token
 ```
 
-### Backblaze
+### Garage
 
-Generate a new [B2 master application key](https://secure.backblaze.com/app_keys.htm)
-and store the credentials in your password manager, e.g.:
+Hourly backups go to [Garage](https://garagehq.deuxfleurs.fr) on the LAN
+(the endpoint is `garage_endpoint` in the [`backup` module](../../infra/src/modules/backup/)).
+Garage has no OpenTofu provider, so create one bucket and key per environment with its CLI:
 
 ```sh
-pass insert homelab/production/backblaze/key-id
-pass insert homelab/production/backblaze/key
+garage bucket create homelab-production-backup
+garage key create homelab-production-backup
+garage bucket allow --read --write homelab-production-backup --key homelab-production-backup
 ```
 
-> [!IMPORTANT]
-> Each B2 account has one master application key,
-> so you likely need to use the same key for both staging and production.
+Then store the key in your password manager, without printing the secret, e.g.:
+
+```sh
+garage key info homelab-production-backup | awk '/^Key ID:/{print $3}' |
+  pass insert -m homelab/production/garage/key-id
+garage key info --show-secret homelab-production-backup | awk '/^Secret key:/{print $3}' |
+  pass insert -m homelab/production/garage/secret-key
+```
+
+`.envrc` loads them as `TF_VAR_garage_*`. After changing `.envrc`, run `direnv allow` again.
 
 ---
 

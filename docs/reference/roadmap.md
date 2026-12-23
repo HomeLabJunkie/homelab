@@ -31,9 +31,10 @@ Good enough for tinkering and personal use, and reasonably secure.
     - [x] Expose services to the internet securely with Cloudflare Tunnel
 - [x] Only use open-source technologies (except external managed services)
 - [x] Everything is defined as code
-- [ ] Backup solution (3 copies, 2 separate devices, 1 offsite)
-    - [x] Scheduled, encrypted offsite backups
-    - [ ] Verify the full 3-2-1 backup strategy
+- [x] Backup solution (3 copies, 2 separate devices, 1 offsite)
+    - [x] Scheduled, encrypted offsite backups (daily to Cloudflare R2)
+    - [x] Scheduled, encrypted on-site backups on a separate device (hourly to Garage on the NAS)
+    - [x] Verify the full 3-2-1 backup strategy (the backups e2e test restores from both)
 - [ ] Define [SLOs](https://en.wikipedia.org/wiki/Service-level_objective):
     - [ ] 99% availability per application (up to 7h of downtime per month, including weekend experimentation)
 - [x] Core applications
