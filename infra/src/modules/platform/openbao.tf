@@ -208,6 +208,11 @@ resource "kubernetes_manifest" "openbao_resources" {
                               password_hash = "$${bcrypt (randAlphaNum 32)}"
                               token         = "tk_$${randAlphaNum 29}"
                             }
+                            # unraid's notification agent publishes with this token
+                            "monitoring-system/ntfy-unraid" = {
+                              password_hash = "$${bcrypt (randAlphaNum 32)}"
+                              token         = "tk_$${randAlphaNum 29}"
+                            }
                             # The status report's ntfy login (its token is in pass: it must
                             # also reach the status namespace)
                             "monitoring-system/ntfy-status-login" = {
