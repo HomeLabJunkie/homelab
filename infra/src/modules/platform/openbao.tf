@@ -20,7 +20,7 @@ resource "kubernetes_manifest" "openbao" {
         }, {
         repoURL        = "ghcr.io/bank-vaults/helm-charts"
         chart          = "secrets-webhook"
-        targetRevision = "0.5.0"
+        targetRevision = "0.6.1"
         helm = {
           releaseName = "openbao"
           values = yamlencode({
