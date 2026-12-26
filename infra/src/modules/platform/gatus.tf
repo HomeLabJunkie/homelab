@@ -57,6 +57,14 @@ locals {
         alerts     = local.gatus_alerts
       },
       {
+        # Tailnet control server + DERP relay on the Pi 5 (homelab-config headscale/)
+        name       = "headscale"
+        group      = "Network"
+        url        = "https://hs.jeffriffle.com/health"
+        conditions = local.gatus_http_conditions
+        alerts     = local.gatus_alerts
+      },
+      {
         name       = "LAN DNS"
         group      = "Network"
         url        = "192.168.1.3"

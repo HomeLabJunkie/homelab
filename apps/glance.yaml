@@ -138,6 +138,10 @@ configMaps:
                           - title: ntfy
                             url: https://ntfy.{{ .Values.global.domain }}
                             icon: di:ntfy.svg
+                          - title: headscale
+                            # Tailnet control server on the Pi 5 (homelab-config headscale/); no UI, health only
+                            url: https://hs.jeffriffle.com/health
+                            icon: di:headscale.svg
                           - title: Kiali
                             url: https://kiali.{{ .Values.global.domain }}
                             icon: mdi:graph-outline
