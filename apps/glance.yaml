@@ -96,7 +96,7 @@ configMaps:
                             icon: mdi:web
                           - title: Homebase
                             # Homebase Hub on unraid, tailnet only (homelab-config homebase-hub/)
-                            url: https://homebase.banjo-zebra.ts.net
+                            url: https://homebase.ts.jeffriffle.com
                             icon: mdi:home-variant-outline
                       - title: Development
                         links:
