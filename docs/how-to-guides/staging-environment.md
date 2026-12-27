@@ -42,7 +42,7 @@ Test it with `just test e2e staging` (see [Testing](../reference/testing.md)).
 ~/Work/staging-poweroff.sh
 ```
 
-It checks for running deploys, Velero backups, cordons and Ceph health, then asks `READY TO SHUTDOWN Y/N`. With `--yes` it asks nothing: it shuts down only if every check passes and leaves the DL360 on (add `--host` to power that off too). On yes it sets `noout`, shuts the VMs down (forcing a stop if they hang) and offers to power the DL360 off. It waits only for RBD attachments: the three CephFS attachments belong to the `test-rwx` DaemonSet, which ignores cordons and doesn't block shutdown.
+It checks for running deploys, Velero backups, cordons and Ceph health, then asks `READY TO SHUTDOWN Y/N`. With `--yes` it asks nothing: it shuts down only if every check passes, then powers off the DL360 (add `--keep-host` to leave it on). On yes it sets `noout`, shuts the VMs down (forcing a stop if they hang) and offers to power the DL360 off. It waits only for RBD attachments: the three CephFS attachments belong to the `test-rwx` DaemonSet, which ignores cordons and doesn't block shutdown.
 
 ## Outside access
 
