@@ -26,6 +26,7 @@
 - [Dependency updates](how-to-guides/dependency-updates.md)
 - [Use both GitHub and Forgejo](how-to-guides/use-both-github-and-gitea.md)
 - [Add or remove nodes](how-to-guides/add-or-remove-nodes.md)
+- [Staging environment](how-to-guides/staging-environment.md)
 - [Single node cluster adjustments](how-to-guides/single-node-cluster-adjustments.md)
 - [Updating documentation (this website)](how-to-guides/updating-documentation.md)
 - [Troubleshooting]()
