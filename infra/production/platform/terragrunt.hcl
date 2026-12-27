@@ -21,4 +21,7 @@ inputs = {
   domain             = "jeffriffle.com"
   backup             = dependency.backup.outputs.backup
   ceph_replica_count = 3
+
+  # Subnet router logs in to headscale on the Pi 5 instead of Tailscale SaaS
+  tailscale_login_server = "https://hs.jeffriffle.com"
 }
