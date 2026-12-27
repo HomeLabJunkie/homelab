@@ -45,6 +45,12 @@ variable "load_balancer_cidr" {
   description = "Application LoadBalancer subnet advertised by kube-vip and Tailscale."
 }
 
+variable "tailscale_login_server" {
+  type        = string
+  default     = null
+  description = "Self-hosted control server (headscale) for the Tailscale subnet router. Null keeps the Tailscale SaaS. Changing it needs the tailscale/tailscale-state Secret deleted so the router logs in again."
+}
+
 variable "backup" {
   sensitive = true
   type = object({
