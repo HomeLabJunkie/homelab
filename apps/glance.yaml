@@ -143,6 +143,11 @@ configMaps:
                             # headscale/); LAN/tailnet only
                             url: https://headplane.riffle.net/admin
                             icon: di:headscale.svg
+                          - title: Panorama
+                            # Homelab Panorama, 3D view of unraid (homelab-config homelab-panorama/);
+                            # LAN/tailnet + Authelia only
+                            url: https://panorama.riffle.net
+                            icon: mdi:cube-scan
                           - title: Kiali
                             url: https://kiali.{{ .Values.global.domain }}
                             icon: mdi:graph-outline
