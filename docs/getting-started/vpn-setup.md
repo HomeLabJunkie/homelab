@@ -95,3 +95,16 @@ Connect and test access to a private application while outside your LAN.
 [Headscale](https://headscale.net) is a self-hosted implementation of the
 Tailscale control server that does not require a third-party account. To set it
 up, take a look at the changes proposed by [this PR](https://github.com/khuedoan/homelab/pull/190).
+
+In this repo, set `tailscale_login_server` in the environment's `platform/terragrunt.hcl`.
+The router then logs in to that server with `--advertise-tags=tag:router`, so a
+headscale policy that auto-approves the load balancer range for `tag:router`
+needs no route approval. To move an enrolled router:
+
+1. Deploy the change, then delete the old login so the router starts fresh:
+   `kubectl -n tailscale delete secret tailscale-state` and
+   `kubectl -n tailscale rollout restart deployment/tailscale`.
+2. Read the registration link from `kubectl -n tailscale logs deployment/tailscale`
+   and approve the ID after `/register/` on the headscale server:
+   `headscale auth register <id> <user>`.
+3. Check the route with `headscale nodes routes list`.

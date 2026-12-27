@@ -36,4 +36,7 @@ inputs = {
   # *.staging names can't go through the tunnel (Universal SSL covers one level),
   # so Kanidm stays on the LAN gateway, reached over Tailscale
   public_sso = false
+
+  # Subnet router logs in to headscale on the Pi 5 instead of Tailscale SaaS
+  tailscale_login_server = "https://hs.jeffriffle.com"
 }

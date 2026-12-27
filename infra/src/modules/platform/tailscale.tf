@@ -22,7 +22,7 @@ resource "kubernetes_manifest" "tailscale" {
                 containers = {
                   main = {
                     image = { repository = "ghcr.io/tailscale/tailscale", tag = "v1.106.6" }
-                    env = {
+                    env = merge({
                       TS_HOSTNAME            = "${var.resource_prefix}-router"
                       TS_KUBE_SECRET         = "tailscale-state"
                       TS_ROUTES              = var.load_balancer_cidr
@@ -32,7 +32,10 @@ resource "kubernetes_manifest" "tailscale" {
                       TS_BOOT_TIMEOUT        = "24h"
                       TS_ACCEPT_DNS          = "false"
                       TS_ENABLE_HEALTH_CHECK = "true"
-                    }
+                      }, var.tailscale_login_server == null ? {} : {
+                      # headscale: the tag lets its autoApprovers accept the route
+                      TS_EXTRA_ARGS = "--login-server=${var.tailscale_login_server} --advertise-tags=tag:router"
+                    })
                     securityContext = { privileged = true }
                     resources = {
                       requests = { cpu = "10m", memory = "64Mi" }
