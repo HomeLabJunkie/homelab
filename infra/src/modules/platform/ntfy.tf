@@ -13,7 +13,7 @@ resource "kubernetes_manifest" "ntfy" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.4.0"
+        targetRevision = "5.5.2"
         helm = {
           releaseName = "ntfy"
           values = yamlencode({
@@ -22,7 +22,7 @@ resource "kubernetes_manifest" "ntfy" {
                 strategy = "Recreate"
                 containers = {
                   main = {
-                    image = { repository = "docker.io/binwiederhier/ntfy", tag = "v2.39.0" }
+                    image = { repository = "docker.io/binwiederhier/ntfy", tag = "v2.40.0" }
                     args  = ["serve"]
                     env = {
                       NTFY_BASE_URL            = "https://ntfy.${var.domain}"
