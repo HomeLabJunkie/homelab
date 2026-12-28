@@ -16,7 +16,7 @@ resource "kubernetes_manifest" "forgejo_runners" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.4.0"
+        targetRevision = "5.5.1"
         helm = {
           values = yamlencode({
             global = { createDefaultServiceAccount = false }
