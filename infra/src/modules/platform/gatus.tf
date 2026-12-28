@@ -99,7 +99,7 @@ resource "kubernetes_manifest" "gatus" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.4.0"
+        targetRevision = "5.5.1"
         helm = {
           releaseName = "gatus"
           values = yamlencode({
