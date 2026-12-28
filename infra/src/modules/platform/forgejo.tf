@@ -106,7 +106,7 @@ resource "kubernetes_manifest" "forgejo_resources" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.5.1"
+        targetRevision = "5.5.2"
         helm = {
           releaseName = "forgejo-resources"
           values = yamlencode({
