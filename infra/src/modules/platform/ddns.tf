@@ -13,7 +13,7 @@ resource "kubernetes_manifest" "cloudflare_ddns" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.5.1"
+        targetRevision = "5.5.2"
         helm = {
           releaseName = "cloudflare-ddns"
           values = yamlencode({
