@@ -40,7 +40,7 @@ resource "kubernetes_manifest" "status" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.4.0"
+        targetRevision = "5.5.2"
         helm = {
           releaseName = "status"
           values      = yamlencode(local.status_values)
