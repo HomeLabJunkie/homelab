@@ -11,7 +11,7 @@ resource "kubernetes_manifest" "zot" {
       sources = [{
         repoURL        = "ghcr.io/project-zot/helm-charts"
         chart          = "zot"
-        targetRevision = "0.2.2"
+        targetRevision = "0.2.3"
         helm = {
           releaseName = "zot"
           values = yamlencode({
@@ -139,7 +139,7 @@ resource "kubernetes_manifest" "zot_resources" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.4.0"
+        targetRevision = "5.5.1"
         helm = {
           releaseName = "zot-resources"
           values = yamlencode({
