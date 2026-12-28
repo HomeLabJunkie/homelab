@@ -86,7 +86,7 @@ resource "kubernetes_manifest" "headlamp_resources" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.5.1"
+        targetRevision = "5.5.2"
         helm = {
           releaseName = "headlamp-resources"
           values = yamlencode({
