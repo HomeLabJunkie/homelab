@@ -6,7 +6,7 @@ controllers:
         image:
           # Private image: pulled with the ghcr secret below
           repository: ghcr.io/homelabjunkie/overnights
-          tag: 7aac6703b2f325338577129b74d9d3ed009a2fbb
+          tag: 2c0c3329c60b1fedfe2969b9d955de4e1407055f
         env:
           TZ: America/Chicago
           # Kanidm SSO; the client is limited to the admins group in sso.py
