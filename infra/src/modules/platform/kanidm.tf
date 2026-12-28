@@ -11,7 +11,7 @@ resource "kubernetes_manifest" "kanidm" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.5.1"
+        targetRevision = "5.5.2"
         helm = {
           releaseName = "kanidm"
           values = yamlencode({
@@ -157,7 +157,7 @@ resource "kubernetes_manifest" "kanidm_resources" {
       sources = [{
         repoURL        = "ghcr.io/bjw-s-labs/helm"
         chart          = "app-template"
-        targetRevision = "5.5.1"
+        targetRevision = "5.5.2"
         helm = {
           releaseName = "kanidm-resources"
           values = yamlencode({
