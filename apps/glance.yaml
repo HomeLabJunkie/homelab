@@ -94,6 +94,9 @@ configMaps:
                           - title: Website
                             url: https://www.{{ .Values.global.domain }}
                             icon: mdi:web
+                          - title: Omaha Solutions
+                            url: https://omahasolutions.net
+                            icon: mdi:domain
                           - title: Homebase
                             # Homebase Hub on unraid, tailnet only (homelab-config homebase-hub/)
                             url: https://homebase.ts.jeffriffle.com

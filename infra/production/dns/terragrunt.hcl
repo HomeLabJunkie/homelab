@@ -5,4 +5,6 @@ include "root" {
 inputs = {
   domain    = "jeffriffle.com"
   zone_name = "jeffriffle.com"
+
+  extra_domains = ["omahasolutions.net"]
 }

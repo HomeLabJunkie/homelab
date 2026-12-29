@@ -37,6 +37,13 @@ locals {
       conditions = local.gatus_http_conditions
       alerts     = local.gatus_alerts
     } if !contains(var.excluded_apps, app)],
+    [for domain in var.extra_domains : {
+      name       = domain
+      group      = "Cluster"
+      url        = "https://${domain}/"
+      conditions = local.gatus_http_conditions
+      alerts     = local.gatus_alerts
+    }],
     # Sites on unraid behind its own reverse proxy (LAN requests skip its login)
     [for host in ["auth", "grafana", "ha", "ninja", "npm", "phpmyadmin", "rackpeek", "unraid"] : {
       name  = host

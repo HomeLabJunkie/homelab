@@ -1,3 +1,7 @@
+locals {
+  extra_hosts = flatten([for domain in var.extra_domains : [domain, "www.${domain}"]])
+}
+
 resource "kubernetes_manifest" "istio" {
   manifest = {
     apiVersion = "argoproj.io/v1alpha1"
@@ -138,7 +142,7 @@ resource "kubernetes_manifest" "istio_resources" {
                 data        = { service = yamlencode({ spec = { type = "ClusterIP" } }) }
               }
             }
-            rawResources = {
+            rawResources = merge({
               strict-mtls = {
                 forceRename = "strict-mtls"
                 manifest = {
@@ -193,7 +197,7 @@ resource "kubernetes_manifest" "istio_resources" {
                   spec = {
                     gatewayClassName = "istio"
                     infrastructure   = { parametersRef = { group = "", kind = "ConfigMap", name = "public-gateway" } }
-                    listeners = [{
+                    listeners = concat([{
                       name          = "https"
                       hostname      = "*.${var.domain}"
                       port          = 443
@@ -208,7 +212,16 @@ resource "kubernetes_manifest" "istio_resources" {
                       protocol      = "HTTPS"
                       tls           = { mode = "Terminate", certificateRefs = [{ name = "apex-tls" }] }
                       allowedRoutes = { namespaces = { from = "All" } }
-                    }]
+                      }], [
+                      for host in local.extra_hosts : {
+                        name          = replace(host, ".", "-")
+                        hostname      = host
+                        port          = 443
+                        protocol      = "HTTPS"
+                        tls           = { mode = "Terminate", certificateRefs = [{ name = "extra-domains-tls" }] }
+                        allowedRoutes = { namespaces = { from = "All" } }
+                      }
+                    ])
                   }
                 }
               }
@@ -254,7 +267,21 @@ resource "kubernetes_manifest" "istio_resources" {
                   }
                 }
               }
-            }
+              }, { for name, resource in {
+                extra-domains-certificate = {
+                  forceRename = "extra-domains"
+                  manifest = {
+                    apiVersion = "cert-manager.io/v1"
+                    kind       = "Certificate"
+                    metadata   = { namespace = "istio-system" }
+                    spec = {
+                      secretName = "extra-domains-tls"
+                      issuerRef  = { kind = "ClusterIssuer", name = "acme" }
+                      dnsNames   = local.extra_hosts
+                    }
+                  }
+                }
+            } : name => resource if length(var.extra_domains) > 0 })
           })
         }
       }]

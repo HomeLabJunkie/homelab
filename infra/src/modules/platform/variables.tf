@@ -105,3 +105,9 @@ variable "public_sso" {
   default     = true
   description = "Serve Kanidm through the Cloudflare tunnel; false keeps it on the LAN gateway (staging, whose names Universal SSL doesn't cover)."
 }
+
+variable "extra_domains" {
+  description = "Other domains whose apex and www are served through the public gateway and the tunnel."
+  type        = list(string)
+  default     = []
+}

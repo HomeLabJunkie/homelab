@@ -1,0 +1,271 @@
+controllers:
+  main:
+    replicas: 2
+    strategy: RollingUpdate
+    pod:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: omahasolutions
+    initContainers:
+      git-clone:
+        image: &gitSync
+          repository: registry.k8s.io/git-sync/git-sync
+          tag: v4.8.1
+        args:
+          - --repo=git@github.com:HomeLabJunkie/omahasolutions.net.git
+          - --ref=main
+          - --depth=1
+          - --root=/git
+          - --link=current
+          - --ssh-key-file=/etc/git-secret/ssh
+          - --ssh-known-hosts-file=/etc/git-known-hosts/known_hosts
+          - --git-config=safe.directory:/git
+          - --one-time
+        securityContext: &secure
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+    containers:
+      git-sync:
+        image: *gitSync
+        args:
+          - --repo=git@github.com:HomeLabJunkie/omahasolutions.net.git
+          - --ref=main
+          - --depth=1
+          - --root=/git
+          - --link=current
+          - --ssh-key-file=/etc/git-secret/ssh
+          - --ssh-known-hosts-file=/etc/git-known-hosts/known_hosts
+          - --git-config=safe.directory:/git
+          - --period=60s
+          - --max-failures=10
+        securityContext: *secure
+        resources:
+          requests:
+            cpu: 5m
+            memory: 24Mi
+          limits:
+            memory: 128Mi
+      main:
+        image:
+          repository: ghcr.io/nginx/nginx-unprivileged
+          tag: 1.31.11-alpine
+        probes:
+          liveness: &probes
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: 8080
+              periodSeconds: 30
+          readiness: *probes
+        securityContext: *secure
+        resources:
+          requests:
+            cpu: 5m
+            memory: 24Mi
+          limits:
+            memory: 64Mi
+      # Emails what visitors send through the contact form; nginx is its only client.
+      # It reads its code once at start: restart the deployment after changing it.
+      contact:
+        image:
+          repository: docker.io/library/python
+          tag: 3.14.11-alpine
+        command:
+          - python3
+          - /git/current/contact/server.py
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          SITE_ORIGIN: https://omahasolutions.net
+          MAIL_FROM: website@omahasolutions.net
+          MAIL_TO: info@omahasolutions.net
+          SMTP_HOST: smtp.mx.cloudflare.net
+          SMTP_PORT: '465'
+          SMTP_USERNAME: api_token # literal; the password is the Cloudflare API token
+          SMTP_PASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: omahasolutions-smtp
+                key: password
+        securityContext: *secure
+        resources:
+          requests:
+            cpu: 5m
+            memory: 24Mi
+          limits:
+            memory: 128Mi
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65533 # git-sync's user; nginx only reads
+    runAsGroup: 65533
+    fsGroup: 65533
+    seccompProfile:
+      type: RuntimeDefault
+service:
+  main:
+    controller: main
+    ports:
+      http:
+        port: 8080
+        protocol: HTTP
+route:
+  main:
+    enabled: true
+    kind: HTTPRoute
+    # Its own domain: the listeners, certificate, tunnel hosts and DNS records come from
+    # extra_domains in infra/production, not from ExternalDNS
+    annotations:
+      external-dns.kubernetes.io/exclude: 'true'
+    parentRefs:
+      - name: public
+        namespace: istio-system
+        sectionName: omahasolutions-net
+      - name: public
+        namespace: istio-system
+        sectionName: www-omahasolutions-net
+    hostnames:
+      - omahasolutions.net
+      - www.omahasolutions.net
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        backendRefs:
+          - identifier: main
+            port: 8080
+configMaps:
+  nginx:
+    data:
+      default.conf: |
+        # One JSON line per request, for Loki.
+        # Cloudflare adds CF-Connecting-IP (the visitor's address) and CF-IPCountry.
+        log_format site escape=json '{"time":"$time_iso8601","ip":"$http_cf_connecting_ip",'
+          '"country":"$http_cf_ipcountry","method":"$request_method","path":"$uri",'
+          '"status":$status,"bytes":$body_bytes_sent,"referer":"$http_referer",'
+          '"ua":"$http_user_agent","rt":$request_time}';
+
+        # Contact form: 3 messages a minute per visitor (per pod)
+        limit_req_zone $http_cf_connecting_ip zone=contact:1m rate=3r/m;
+
+        server {
+          listen 8080;
+          server_name _;
+          root /git/current/site;
+          index index.html;
+          # The gateway terminates TLS, so keep redirects relative
+          absolute_redirect off;
+          server_tokens off;
+          access_log /dev/stdout site;
+
+          add_header X-Content-Type-Options nosniff always;
+          add_header Referrer-Policy strict-origin-when-cross-origin always;
+          add_header X-Frame-Options DENY always;
+          add_header Content-Security-Policy "default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" always;
+
+          # One canonical address
+          if ($host ~* ^www\.(.+)$) {
+            return 301 https://$1$request_uri;
+          }
+
+          location = /healthz {
+            access_log off;
+            return 200 "ok";
+          }
+
+          # The git-sync worktree holds a .git pointer file; never serve dotfiles
+          location ~ /\. {
+            return 404;
+          }
+
+          error_page 404 /404.html;
+
+          location = /contact/send {
+            limit_except POST {
+              deny all;
+            }
+            limit_req zone=contact burst=2 nodelay;
+            limit_req_status 429;
+            client_max_body_size 32k;
+            proxy_pass http://127.0.0.1:8081;
+            proxy_read_timeout 60s;
+            error_page 403 413 429 500 502 504 = @not-sent;
+          }
+
+          location @not-sent {
+            return 303 /not-sent.html;
+          }
+        }
+  known-hosts:
+    data:
+      known_hosts: |
+        github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+        github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
+persistence:
+  git:
+    type: emptyDir
+    advancedMounts:
+      main:
+        git-clone:
+          - path: /git
+        git-sync:
+          - path: /git
+        main:
+          - path: /git
+            readOnly: true
+        contact:
+          - path: /git
+            readOnly: true
+  git-secret:
+    type: secret
+    identifier: git
+    defaultMode: 0400
+    advancedMounts:
+      main:
+        git-clone:
+          - path: /etc/git-secret
+            readOnly: true
+        git-sync:
+          - path: /etc/git-secret
+            readOnly: true
+  known-hosts:
+    type: configMap
+    identifier: known-hosts
+    advancedMounts:
+      main:
+        git-clone:
+          - path: /etc/git-known-hosts
+            readOnly: true
+        git-sync:
+          - path: /etc/git-known-hosts
+            readOnly: true
+  nginx-config:
+    type: configMap
+    identifier: nginx
+    advancedMounts:
+      main:
+        main:
+          - path: /etc/nginx/conf.d/default.conf
+            subPath: default.conf
+            readOnly: true
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
+secrets:
+  git:
+    stringData:
+      ssh: bao:secret/data/omahasolutions/git#ssh
+  smtp:
+    forceRename: omahasolutions-smtp
+    stringData:
+      password: bao:secret/data/omahasolutions/smtp#password

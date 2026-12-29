@@ -24,7 +24,7 @@ resource "kubernetes_manifest" "cloudflared" {
                     metrics          = "0.0.0.0:2000"
                     no-autoupdate    = true
                     # Public hosts; every other host is LAN/VPN-only
-                    ingress = [
+                    ingress = concat([
                       {
                         # Kanidm, for SSO from outside the LAN
                         hostname = "auth.${var.domain}"
@@ -53,8 +53,16 @@ resource "kubernetes_manifest" "cloudflared" {
                         service       = "https://public-istio.istio-system"
                         originRequest = { originServerName = var.domain }
                       },
+                      ], [
+                      # Other domains: apex and www, each with its own gateway listener
+                      for host in local.extra_hosts : {
+                        hostname      = host
+                        service       = "https://public-istio.istio-system"
+                        originRequest = { originServerName = host }
+                      }
+                      ], [
                       { service = "http_status:404" },
-                    ]
+                    ])
                     originRequest = { originServerName = "tunnel.${var.domain}" }
                   })
                 }

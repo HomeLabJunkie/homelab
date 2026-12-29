@@ -31,7 +31,7 @@ inputs = {
 
   # Apps that scrape, notify, pull private images or front personal data, so a
   # second copy of them must not run
-  excluded_apps = ["fb-search", "immich", "overnights", "vaultwarden", "website"]
+  excluded_apps = ["fb-search", "immich", "omahasolutions", "overnights", "vaultwarden", "website"]
 
   # *.staging names can't go through the tunnel (Universal SSL covers one level),
   # so Kanidm stays on the LAN gateway, reached over Tailscale

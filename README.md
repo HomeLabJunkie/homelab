@@ -76,6 +76,7 @@ upstream documentation in [docs/](docs/README.md) applies here unless noted belo
 | [Vaultwarden](https://github.com/dani-garcia/vaultwarden) | Passwords | LAN / VPN |
 | [Wallos](https://github.com/ellite/Wallos) | Subscription tracking | LAN / VPN |
 | Website | My personal website | Internet |
+| Omaha Solutions | omahasolutions.net, with a contact form | Internet |
 | [Kromgo](https://github.com/home-operations/kromgo) | The status badges above | Internet (badges only) |
 | Status page | Health report twice a day: cluster, unraid, pi5 and every endpoint | LAN / VPN |
 | [Gatus](https://gatus.io) | Uptime checks every 2 minutes (cluster, unraid, network), alerts through ntfy | LAN / VPN |
@@ -270,6 +271,9 @@ must list its host.
   `external-dns.kubernetes.io/cloudflare-proxied: 'true'` turns on Cloudflare's proxy.
 - `public` has a second listener, `https-apex`, with its own certificate, because the wildcard
   certificate doesn't cover the bare domain.
+- Other domains (`extra_domains` in `infra/<env>/{dns,platform}/terragrunt.hcl`) get listeners, a
+  certificate, tunnel hosts and DNS records for their apex and `www`. ExternalDNS doesn't manage
+  them, and existing apex/`www` records must be deleted before the first deploy.
 - `public` denies any request carrying a `Remote-User` header, so a forged identity header can't
   reach an app.
 - Kanidm (single sign-on) is public so that apps used away from home can sign in (today only the

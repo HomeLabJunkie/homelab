@@ -23,3 +23,9 @@ variable "extra_records" {
   }))
   default = {}
 }
+
+variable "extra_domains" {
+  description = "Other zones in the Cloudflare account that get certificates and public sites here."
+  type        = list(string)
+  default     = []
+}
