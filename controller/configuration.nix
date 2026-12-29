@@ -89,6 +89,10 @@ in
     };
   };
 
+  # VS Code Remote-SSH downloads a prebuilt server with its own Node.js; NixOS can't start
+  # generic Linux binaries without this loader ("Could not start dynamically linked executable")
+  programs.nix-ld.enable = true;
+
   environment.systemPackages = with pkgs; [ git vim curl jq htop tmux gh gnupg pass ];
 
   system.stateVersion = "26.05";
