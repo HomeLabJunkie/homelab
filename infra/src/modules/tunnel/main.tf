@@ -19,3 +19,18 @@ resource "cloudflare_dns_record" "tunnel" {
   proxied = false
   ttl     = 1 # Auto
 }
+
+# Other domains' public sites. ExternalDNS only manages var.domain, and a proxied record in
+# another zone must name the tunnel itself.
+resource "cloudflare_dns_record" "extra" {
+  for_each = merge([
+    for domain, zone_id in var.extra_zone_ids : { (domain) = zone_id, "www.${domain}" = zone_id }
+  ]...)
+
+  zone_id = each.value
+  type    = "CNAME"
+  name    = each.key
+  content = "${cloudflare_zero_trust_tunnel_cloudflared.homelab.id}.cfargotunnel.com"
+  proxied = true
+  ttl     = 1 # Auto
+}

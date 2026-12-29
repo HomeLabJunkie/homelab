@@ -159,7 +159,7 @@ resource "kubernetes_manifest" "cert_manager_acme" {
                       server              = "https://acme-v02.api.letsencrypt.org/directory"
                       privateKeySecretRef = { name = "acme" }
                       solvers = [{
-                        selector = { dnsZones = [var.domain] }
+                        selector = { dnsZones = concat([var.domain], var.extra_domains) }
                         dns01 = {
                           cloudflare = {
                             apiTokenSecretRef = { name = "cloudflare-api-token", key = "api-token" }

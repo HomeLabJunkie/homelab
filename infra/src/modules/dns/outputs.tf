@@ -2,6 +2,10 @@ output "zone_id" {
   value = data.cloudflare_zone.zone.id
 }
 
+output "extra_zone_ids" {
+  value = { for domain, zone in data.cloudflare_zone.extra : domain => zone.id }
+}
+
 output "secrets" {
   sensitive = true
   value = {

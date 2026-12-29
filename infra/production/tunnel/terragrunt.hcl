@@ -9,4 +9,6 @@ dependency "dns" {
 inputs = {
   domain  = "jeffriffle.com"
   zone_id = dependency.dns.outputs.zone_id
+
+  extra_zone_ids = dependency.dns.outputs.extra_zone_ids
 }

@@ -9,7 +9,7 @@ Staging is a second copy of the cluster, used to try infrastructure and NixOS ch
 | Domain | `*.staging.jeffriffle.com` (Cloudflare A records point at the private IPs) |
 | Config | `infra/staging` |
 | State / backups | bucket `homelab-staging-tfstate`; R2 `homelab-staging-backup` (daily, 48h TTL) |
-| Left out | fb-search, immich, overnights, vaultwarden, website |
+| Left out | fb-search, immich, omahasolutions, overnights, vaultwarden, website |
 
 Staging Argo CD follows `master`, like production. Merging an app change shows up on both, so staging previews infrastructure and NixOS changes (deploy a branch from `infra/staging`), not app merges.
 
