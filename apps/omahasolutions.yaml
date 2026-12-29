@@ -78,7 +78,7 @@ controllers:
       contact:
         image:
           repository: docker.io/library/python
-          tag: 3.14.11-alpine
+          tag: 3.15.3-alpine
         command:
           - python3
           - /git/current/contact/server.py
