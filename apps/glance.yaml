@@ -184,6 +184,152 @@ configMaps:
                             url: https://grafana.{{ .Values.global.domain }}/d/12c58766acc81a1c835dd5059eaf2741
                             icon: di:istio.svg
                   - type: bookmarks
+                    title: Homelab
+                    # Everything outside the cluster. The addresses only open at home or over the tailnet.
+                    groups:
+                      - title: Network
+                        links:
+                          - title: OPNsense
+                            url: https://opnsense.riffle.net
+                            icon: di:opnsense.svg
+                          - title: Traefik
+                            url: https://traefik.riffle.net
+                            icon: di:traefik.svg
+                          - title: NPMplus
+                            url: https://192.168.1.9:81
+                            icon: di:nginx-proxy-manager.svg
+                          - title: Authelia
+                            url: https://authelia.riffle.net
+                            icon: di:authelia.svg
+                          - title: DDNS Updater
+                            url: https://ddnsupdater.riffle.net
+                            icon: di:ddns-updater.svg
+                          - title: Switch 1
+                            url: https://192.168.1.1
+                            icon: di:cisco.svg
+                          - title: Switch 2
+                            url: https://192.168.1.2
+                            icon: di:cisco.svg
+                          - title: PoE switch
+                            url: http://192.168.1.167
+                            icon: di:tp-link.svg
+                          - title: Wi-Fi AP 1
+                            url: https://192.168.1.15
+                            icon: di:netgear.svg
+                          - title: Wi-Fi AP 2
+                            url: https://192.168.1.16
+                            icon: di:netgear.svg
+                      - title: unraid
+                        links:
+                          - title: unraid
+                            url: https://192.168.1.9:8443
+                            icon: di:unraid.svg
+                          - title: Komodo
+                            url: https://komodo.riffle.net
+                            icon: di:komodo.svg
+                          - title: Portainer
+                            url: http://192.168.1.9:9000
+                            icon: di:portainer.svg
+                          - title: Server stats
+                            url: http://192.168.1.9:8085
+                            icon: mdi:chart-line
+                          - title: Grafana (unraid)
+                            url: http://192.168.1.9:3002
+                            icon: di:grafana.svg
+                          - title: InfluxDB
+                            url: http://192.168.1.9:8086
+                            icon: di:influxdb.svg
+                          - title: Garage
+                            url: http://192.168.1.9:3909
+                            icon: di:garage.svg
+                          - title: phpMyAdmin
+                            url: http://192.168.1.9:8111
+                            icon: di:phpmyadmin.svg
+                          - title: RackPeek
+                            url: http://192.168.1.9:8659
+                            icon: di:rackpeek.svg
+                          - title: Invoice Ninja
+                            url: https://ninja.homelabjunkie.com
+                            icon: di:invoice-ninja.svg
+                      - title: Media
+                        links:
+                          - title: Plex
+                            url: http://192.168.1.9:32400/web
+                            icon: di:plex.svg
+                          - title: Jellyfin
+                            url: http://192.168.1.9:8096
+                            icon: di:jellyfin.svg
+                          - title: Tautulli
+                            url: http://192.168.1.9:8181
+                            icon: di:tautulli.svg
+                          - title: Sonarr
+                            url: http://192.168.1.9:8989
+                            icon: di:sonarr.svg
+                          - title: Radarr
+                            url: http://192.168.1.9:7878
+                            icon: di:radarr.svg
+                          - title: Lidarr
+                            url: http://192.168.1.9:8686
+                            icon: di:lidarr.svg
+                          - title: Bazarr
+                            url: http://192.168.1.9:6767
+                            icon: di:bazarr.svg
+                          - title: Prowlarr
+                            url: http://192.168.1.9:9696
+                            icon: di:prowlarr.svg
+                          - title: qBittorrent
+                            url: http://192.168.1.9:8888
+                            icon: di:qbittorrent.svg
+                      - title: Pi 5
+                        links:
+                          - title: Uptime Kuma
+                            url: http://192.168.0.209:3001
+                            icon: di:uptime-kuma.svg
+                          - title: Dockge
+                            url: http://192.168.0.209:5001
+                            icon: di:dockge.svg
+                          - title: Dozzle
+                            url: http://192.168.0.209:8888
+                            icon: di:dozzle.svg
+                          - title: Dockpeek
+                            url: http://192.168.0.209:3420
+                            icon: di:dockpeek.svg
+                          - title: Trilium (Pi 5)
+                            url: http://192.168.0.209:8080
+                            icon: di:trilium.svg
+                          - title: btop
+                            url: http://192.168.0.209:7681
+                            icon: di:btop.svg
+                      - title: Home & hardware
+                        links:
+                          - title: Home Assistant
+                            url: http://192.168.1.226
+                            icon: di:home-assistant.svg
+                          - title: Homebridge
+                            url: https://homebridge.riffle.net
+                            icon: di:homebridge.svg
+                          - title: Blue Iris
+                            url: https://dvr.riffle.net
+                            icon: di:blue-iris.png
+                          - title: Wyze Bridge
+                            url: http://192.168.1.226:5000
+                            icon: mdi:cctv
+                          - title: NAS 8 TB
+                            url: http://192.168.1.5
+                            icon: di:western-digital.svg
+                          - title: NAS 18 TB
+                            url: http://192.168.1.8
+                            icon: di:western-digital.svg
+                          - title: TinyPilot
+                            url: https://192.168.1.4
+                            icon: di:tinypilot.png
+                          - title: unraid BMC
+                            url: https://192.168.1.23
+                            icon: di:supermicro.svg
+                          - title: DL360 iLO
+                            url: https://192.168.1.108
+                            icon: di:hpe.svg
+                  - type: bookmarks
                     groups:
                       - links:
                           - title: Documentation
@@ -195,9 +341,6 @@ configMaps:
                           - title: Cloudflare
                             url: https://dash.cloudflare.com
                             icon: di:cloudflare.svg
-                          - title: Router
-                            url: https://opnsense.riffle.net
-                            icon: di:router.svg
           - name: News
             columns:
               - size: full
