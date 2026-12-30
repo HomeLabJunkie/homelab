@@ -37,6 +37,16 @@ resource "kubernetes_manifest" "openbao" {
               BAO_ALLOW_OBJECT_SKIP_VERIFY = "false"
             }
             secretsFailurePolicy = "Fail"
+            # The webhook doesn't authenticate callers, and its answers contain secrets
+            # (GHSA-pwhg-3385-jx22), so only the API servers may connect. Their calls don't
+            # arrive from the node IPs: flannel makes them 10.42.N.0 (from another node) or
+            # 10.42.N.1 (same node), which are never pod addresses. All 256 node ranges of
+            # the cluster CIDR are listed so that a rebuilt node, which gets a new range,
+            # is covered: a blocked API server starts pods WITHOUT their secrets, silently.
+            networkPolicy = {
+              enabled = true
+              from    = [for n in range(256) : { ipBlock = { cidr = "10.42.${n}.0/31" } }]
+            }
           })
         }
       }]
