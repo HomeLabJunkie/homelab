@@ -26,7 +26,7 @@ resource "helm_release" "release" {
   namespace  = "argocd"
   repository = "oci://ghcr.io/argoproj/argo-helm"
   chart      = "argo-cd"
-  version    = "10.21.2"
+  version    = "10.21.3"
   values = [yamlencode({
     global = { domain = "argocd.${var.domain}" }
     configs = {
